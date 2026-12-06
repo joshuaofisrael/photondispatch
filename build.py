@@ -78,6 +78,48 @@ def article_sort_key(a):
         dt = dt.replace(tzinfo=datetime.timezone.utc)
     return dt
 A.sort(key=article_sort_key, reverse=True)
+
+def publishes_daily(articles, today, window=14):
+    """Homepage may say daily only when the record supports it.
+
+    The newest story must be dated today or yesterday (build clock, UTC), and
+    every calendar day in the window ending on that date must have a story.
+    A gap, or a newest story older than yesterday, drops the word.
+    """
+    dates = set()
+    for article in articles:
+        raw = str(article.get("date") or "")[:10]
+        try:
+            dates.add(datetime.date.fromisoformat(raw))
+        except ValueError:
+            continue
+    if not dates:
+        return False
+    newest = max(dates)
+    if (today - newest).days > 1:
+        return False
+    day = newest - datetime.timedelta(days=window - 1)
+    while day <= newest:
+        if day not in dates:
+            return False
+        day += datetime.timedelta(days=1)
+    return True
+
+def _check_publishes_daily():
+    day = datetime.date(2026, 12, 6)
+    arts = [{"date": (day - datetime.timedelta(days=i)).isoformat()} for i in range(14)]
+    assert publishes_daily(arts, day) is True
+    assert publishes_daily(arts, day + datetime.timedelta(days=1)) is True
+    assert publishes_daily(arts, day + datetime.timedelta(days=2)) is False
+    gap = [a for a in arts if a["date"] != "2026-12-03"]
+    assert publishes_daily(gap, day) is False
+    assert publishes_daily([], day) is False
+
+_check_publishes_daily()
+_TODAY = _now.date()
+DAILY = publishes_daily(A, _TODAY)
+KICKER = "Quantum technology · daily" if DAILY else "Independent quantum technology news"
+print(f"  [kicker] {KICKER} (build date {_TODAY.isoformat()}, daily={DAILY})")
 PUB = {"@type": "Organization", "name": "PhotonDispatch", "url": SITE_URL + "/", "parentOrganization": {"@type": "Organization", "name": "Joshua Israel Ventures LLC"}, "logo": {"@type": "ImageObject", "url": SITE_URL + "/logo.png", "width": 512, "height": 512}}
 
 def esc(s): return html.escape(s, quote=True)
@@ -157,7 +199,11 @@ def page(path, title, desc, content, depth=0, ld=None, typ="website", image=None
     catnav = "".join(f'<a href="{r}category/{c}.html">{t}</a>' for c, t in CATS)
     og = image or {"url": f"{SITE_URL}/img/og-default.jpg", "alt": NAME + ": quantum technology news"}
     extra_ld = ld if isinstance(ld, list) else ([ld] if ld else [])
-    lds = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE_URL + "/", "publisher": PUB}] + extra_ld
+    publisher = PUB
+    # About names the desk, not the legal entity. Ownership stays on the legal pages.
+    if path == "about.html":
+        publisher = {k: v for k, v in PUB.items() if k != "parentOrganization"}
+    lds = [{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE_URL + "/", "publisher": publisher}] + extra_ld
     beacon = f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_BEACON_TOKEN}"}}\'></script>' if CF_BEACON_TOKEN else ""
     robots = "noindex" if path == "404.html" else "index,follow,max-image-preview:large,max-snippet:-1"
     h = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -223,7 +269,7 @@ cos = ["IBM", "Google Quantum AI", "Quantinuum", "IonQ", "Rigetti", "D-Wave", "P
 sections += '<section class="sec"><div class="w"><h2 class="sh">What we cover</h2><ul class="chips">' + "".join(f"<li>{c}</li>" for c in cos) + "</ul></div></section>"
 hero = (f'<section class="hero hero-photo"><picture><source type="image/webp" srcset="img/hero-1200.webp 1200w, img/hero-1920.webp 1920w" sizes="100vw">'
         f'<img class="hero-bg" src="img/hero.jpg" width="1920" height="1080" alt="Gold-plated cryogenic quantum computer chandelier in a dim violet-lit lab (AI-generated image)" fetchpriority="high" decoding="async"></picture>'
-        f'<div class="hero-shade"></div>{HERO_SVG}<div class="w"><div class="hero-tx"><span class="kicker">Quantum technology · daily</span><h1>Quantum news, <em>answered first.</em></h1><p>{esc(DESC)}</p><p class="byline">By <a rel="author" href="about.html">PhotonDispatch Staff</a></p><a class="btn" href="#latest">Read the latest</a><a class="btn ghost" href="feed.xml">RSS feed</a><p class="cap">{ai_caption()}</p></div></div></section>')
+        f'<div class="hero-shade"></div>{HERO_SVG}<div class="w"><div class="hero-tx"><span class="kicker">{esc(KICKER)}</span><h1>Quantum news, <em>answered first.</em></h1><p>{esc(DESC)}</p><p class="byline">By <a rel="author" href="about.html">PhotonDispatch Staff</a></p><a class="btn" href="#latest">Read the latest</a><a class="btn ghost" href="feed.xml">RSS feed</a><p class="cap">{ai_caption()}</p></div></div></section>')
 page("index.html", f"{NAME}: Quantum Computing & Quantum Tech News", DESC, hero + sections, 0, extra_head='<link rel="preload" as="image" type="image/webp" href="img/hero-1200.webp" imagesrcset="img/hero-1200.webp 1200w, img/hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">')
 
 def crumbs_html(items):
@@ -537,11 +583,59 @@ CLOG = "<p>No corrections yet.</p>" if not CORRECTIONS else "<ul>" + "".join(f'<
 CONTACT = (f'<p>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>' if EMAIL else '') + f'<p>Open an issue on our public tracker: <a href="{ISSUES}" rel="noopener">{ISSUES}</a></p>'
 analytics = "We use Cloudflare Web Analytics, a privacy-focused service that measures page views without cookies or cross-site tracking. " if CF_BEACON_TOKEN else ""
 FORM = f'''<h2>Send us a message</h2><div id="thanks" class="note" role="status" tabindex="-1" hidden><h2>Thank you</h2><p>Your message has been sent. We will reply if a response is needed.</p></div><form id="cf" class="cf" method="POST" action="https://formsubmit.co/{FORM_TO}" data-ajax="https://formsubmit.co/ajax/{FORM_TO}"><p><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120"></p><p><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200"></p><p><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="6" required maxlength="4000"></textarea></p><input type="text" name="_honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input type="hidden" name="_subject" value="PhotonDispatch contact"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="{SITE_URL}/contact.html?sent=1#thanks"><p><button type="submit" class="btn">Send message</button></p><p id="cf-err" role="alert" hidden>Sorry, the message could not be sent. Please try again, or use the GitHub link below.</p><p class="fine">Messages are emailed to the site owner only so we can respond. They are not shared or sold. See our <a href="privacy.html">privacy policy</a>.</p></form>'''
+def _visible_prose(fragment):
+    return html.unescape(re.sub(r"<[^>]+>", " ", fragment))
+
+def _assert_no_dashes(label, fragment):
+    """New page prose must not contain a hyphen or dash. URLs live in tags, so they are ignored."""
+    bad = re.findall(r"[-–—−]", _visible_prose(fragment))
+    if bad:
+        raise SystemExit(f"{label} prose contains a hyphen or dash ({len(bad)}): {bad[:8]!r}")
+
+_ABOUT_UPDATED = "2026-12-06"
+ABOUT_DESC = "How PhotonDispatch's five desks source quantum news, separate a paper from a press release, correct errors, and disclose AI help and funding."
+ABOUT_HTML = f"""<p class="byline">By <a rel="author" href="about.html">{NAME} Staff</a></p>
+<h1>About {NAME}</h1>
+<p>{NAME} is an independent publication covering quantum computing and quantum technology. Stories are filed on five desks: <a href="category/hardware.html">hardware</a>, <a href="category/algorithms.html">algorithms</a>, <a href="category/industry.html">industry and funding</a>, <a href="category/research.html">research</a>, and <a href="category/policy.html">policy</a>. The brand line is <strong>quantum news, answered first.</strong></p>
+<p>Every story is written in the desk's own words. It leads with the answer, then the evidence, and it links each fact to a source. The desk does not invent facts, figures, dates, or quotes. This page says how a story is sourced, reviewed, corrected, and updated. The short checklist of the same rules is the <a href="standards.html">editorial standards</a> page.</p>
+<h2>The five desks</h2>
+<p><a href="category/hardware.html">Hardware</a> follows processors, the ways a qubit is built, and the facilities that run them. <a href="category/algorithms.html">Algorithms</a> covers the procedures that run on a quantum computer, and the cryptography written so a future quantum computer does not break today's encryption. <a href="category/industry.html">Industry and funding</a> reports company announcements, contracts, and funding rounds. <a href="category/research.html">Research</a> reports papers, preprints, and laboratory results. <a href="category/policy.html">Policy</a> follows official standards, government programs, and the dates those standards set.</p>
+<p>Stories are listed newest first on the homepage and on each desk page. A longer explainer runs when a term or a standard needs a fuller, sourced account. Topic pages gather every story on one subject, such as one company or one technology.</p>
+<h2>Which source counts</h2>
+<p>A story does not publish until the sources it relies on are listed at the foot of the page, each with a title and a public link. Every factual claim should be traceable to one of those sources. If a figure, date, price, specification, or quote is not in a cited source, it stays out of the story.</p>
+<p>The desk ranks a source by what kind of document it is.</p>
+<ol style="padding-left:1.2em">
+<li>A primary document comes first. That is the paper or the preprint, the filing, the standard, or the agency or government page that states the result.</li>
+<li>An organization's own announcement, including a press release, is that organization's account. Figures, dates, and timelines taken from it are attributed to the organization. They are not described as confirmed unless a separate source the story cites also supports them.</li>
+<li>A reputable news report can show what an independent outlet reported, and it can point a reader to the primary document. It does not outrank that document.</li>
+</ol>
+<p>A research paper and a press release are not the same kind of source, even when they describe the same work. The paper is the authors' report of the result. The press release is the organization's announcement about that work. The story cites the paper for what the paper states. It cites the press release for what the organization says, and the sentence says which one it is using. A press release does not stand in for the paper. If the desk has read only the announcement, the story does not add details that appear only in a paper the desk has not cited, and it does not treat the announcement as an independent confirmation.</p>
+<p>Targets, forecasts, and roadmaps are reported as targets. They are not reported as results. The desk calls a claim confirmed only when an independent source it cites supports that claim.</p>
+<h2>What review checks</h2>
+<p>Before a story is published, the desk checks it against the editorial standards. Each factual sentence has to point at a source on the page. A claim that is only a company's account stays attributed to that company. Analysis, when the desk publishes it, sits in a labelled Analysis section, apart from the reported facts. A story about funding, earnings, a listed company, or a regulator carries a note that the figures are the company's own claims and that the story is not investment, legal, or other professional advice.</p>
+<p>The desk does not state or imply wrongdoing by a named person or company unless an authoritative source reports it, and then the story attributes that report. The desk does not speculate about individuals. A story with no sources is not published. Nothing on the site is investment, legal, medical, or other professional advice.</p>
+<h2>Corrections</h2>
+<p>If a fact is wrong, the desk corrects the story once the correction is verified against a source. The story keeps its original publication date. The Last updated date moves to the day of the change. A significant correction is also listed on the <a href="corrections.html">corrections</a> page with the date and what changed. If a claim cannot be verified against a cited source, the desk softens it or takes it out. The desk does not quietly rewrite a story and leave the old date in place.</p>
+<p>Readers can report an error on the <a href="contact.html">contact</a> page. A useful report names the story, the sentence, and a source for the fix.</p>
+<h2>Updates</h2>
+<p>A published story can be updated when a cited document changes, when a company issues a later figure, or when the desk corrects an error. The publication date stays. The Last updated date shows the day of the latest change. The corrections page records significant fixes. An edit that does not change a fact, such as a clearer sentence, still moves the Last updated date. A fix that changes a fact is described in the log.</p>
+<h2>How often stories run</h2>
+<p>The homepage uses the word daily only when the publication dates support it. Daily stays when the newest story is dated today or yesterday, and when each of the fourteen days ending on that date has at least one story. If either test fails, the homepage says independent quantum technology news. The desk does not add an unsourced story to fill a gap. The date printed on each story is the record a reader can check.</p>
+<h2>AI assistance and images</h2>
+<p>The desk may use AI tools to assist with research, outlining, or drafting. AI assistance does not replace sourcing, and it is not a source. Every factual claim in a published story is checked against the cited sources and published in the desk's own words. The desk does not invent quotes, figures, dates, or events.</p>
+<p>Images on {NAME} are scenes generated with AI tools for illustration, unless a caption says otherwise. Each picture carries a caption that links to the <a href="image-policy/">image policy</a> and says the picture was generated for the page. The pictures are generic. They are not photographs of real people, real products, or the events in the story.</p>
+<h2>Funding and independence</h2>
+<p>No company pays {NAME} for coverage, and coverage is not for sale. The publication does not display advertising and does not use affiliate links. If that changes, the <a href="disclosure.html">advertising disclosure</a> will say so, and a commercial relationship will not decide what the desk covers. {NAME} is not affiliated with the companies, laboratories, or agencies it covers unless a story says so. Ownership is stated on the <a href="terms.html">terms</a> page.</p>
+<h2>Who writes this</h2>
+<p>Stories carry the byline {NAME} Staff. That name is this site's editorial desk. It is not a named outside expert and it is not a personal biography. The desk does not publish staff credentials or technical qualifications.</p>
+<p><em>Last updated: <time datetime="{_ABOUT_UPDATED}">{fd(_ABOUT_UPDATED)}</time>.</em></p>"""
+_assert_no_dashes("about", ABOUT_HTML)
+_assert_no_dashes("about description", ABOUT_DESC)
 legal = {
-"about.html": ("About", f"<h1>About {NAME}</h1><p>{NAME} is an independent publication covering quantum computing and quantum technology: hardware, algorithms, industry and funding, research and policy. Our brand line: <strong>quantum news, answered first.</strong> Every story is written originally, leads with the answer, and links to the sources its facts come from. We do not invent facts or quotes. See our <a href=\"standards.html\">editorial standards</a>, <a href=\"corrections.html\">corrections policy</a> and <a href=\"contact.html\">contact page</a>.</p><h2>Who writes this</h2><p>Stories carry the byline {NAME} Staff. That is this site's editorial desk, not a named outside expert and not a personal biography. We do not publish staff credentials.</p><h2>Images</h2><p>All images on {NAME} are AI-generated, photorealistic scenes created for illustration. Each one is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to our image policy. They are generic and do not depict real people or real news events.</p>"),
+"about.html": ("About", ABOUT_HTML),
 "contact.html": ("Contact", f"<h1>Contact</h1>{FORM}<h2>Alternative: public issue tracker</h2>{CONTACT}<p>For corrections, please include the article link, the sentence in question, and a source that supports the fix. Please do not post private personal information in a public issue. See our <a href=\"corrections.html\">corrections policy</a>.</p>"),
 "corrections.html": ("Corrections Policy", f"<h1>Corrections Policy</h1><p>We aim to be accurate. If we get something wrong, we fix it and say so.</p><h2>How we correct</h2><ul><li>Factual errors are corrected in the article as soon as they are verified, and the article's <strong>Last updated</strong> date changes.</li><li>Significant corrections are logged below with the date and what changed.</li><li>If a claim cannot be verified against a cited source, we soften it or remove it.</li><li>We will review and, where justified, remove or amend content about a named person or company on request, once the concern is identified and the sources checked.</li></ul><h2>How to report an error</h2>{CONTACT}<h2>Corrections log</h2>{CLOG}"),
-"standards.html": ("Editorial Standards", f"<h1>Editorial Standards: Sources and Ethics</h1><h2>Sourcing</h2><ul><li>Every factual claim must trace to a named, linkable source (company announcement, regulator or government release, filing, or reputable news outlet) listed at the bottom of the article.</li><li>We prefer primary sources and say when a claim is only a company's own statement (\"according to the company\").</li><li>We do not publish unsourced numbers, dates, or quotes. If we cannot verify something, we leave it out.</li></ul><h2>Original writing</h2><ul><li>Articles are written in our own words. We use only brief, attributed quotations.</li></ul><h2>Fairness</h2><ul><li>We do not state or imply wrongdoing by any person or company unless an authoritative source reports it, and then we attribute it.</li><li>We do not speculate about individuals.</li></ul><h2>Opinion and analysis</h2><ul><li>Analysis and opinion are clearly labelled as such and kept separate from reported facts.</li></ul><h2>Company announcements vs. verified claims</h2><ul><li>Statements, figures and timelines that come from a company's own announcement are attributed to that company, and we say when they have not been independently verified.</li><li>We describe something as confirmed only where an independent source we cite supports it.</li><li>Targets, forecasts and roadmaps stated by companies are reported as their targets, not as outcomes. We do not promise or imply any result for readers, customers or investors.</li></ul><h2>Images</h2><ul><li>Images are AI-generated photorealistic scenes. Each is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to the image policy. They do not depict real identifiable people or real news events.</li></ul><h2>Not advice</h2><ul><li>Nothing on the site is investment, legal, medical or other professional advice. Articles about funding or listed companies are reports of announcements, not recommendations.</li></ul><h2>Updates</h2><ul><li>Each article shows its published and last-updated dates. See the <a href=\"corrections.html\">corrections policy</a>.</li></ul><p>Independence: {NAME} is not affiliated with the companies it covers unless stated. Ownership details are in our <a href=\"terms.html\">Terms of Use</a>.</p><p><em>Last updated: 20 November 2026.</em></p>"),
+"standards.html": ("Editorial Standards", f"<h1>Editorial Standards: Sources and Ethics</h1><h2>Sourcing</h2><ul><li>Every factual claim must trace to a named, linkable source (company announcement, regulator or government release, filing, or reputable news outlet) listed at the bottom of the article.</li><li>We prefer primary sources and say when a claim is only a company's own statement (\"according to the company\").</li><li>A research paper and a press release are different sources. The paper is cited for what the paper states. The press release is cited as the organization's own account, and it does not stand in for the paper.</li><li>We do not publish unsourced numbers, dates, or quotes. If we cannot verify something, we leave it out.</li></ul><h2>Original writing</h2><ul><li>Articles are written in our own words. We use only brief, attributed quotations.</li></ul><h2>Fairness</h2><ul><li>We do not state or imply wrongdoing by any person or company unless an authoritative source reports it, and then we attribute it.</li><li>We do not speculate about individuals.</li></ul><h2>Opinion and analysis</h2><ul><li>Analysis and opinion are clearly labelled as such and kept separate from reported facts.</li></ul><h2>Company announcements vs. verified claims</h2><ul><li>Statements, figures and timelines that come from a company's own announcement are attributed to that company, and we say when they have not been independently verified.</li><li>We describe something as confirmed only where an independent source we cite supports it.</li><li>Targets, forecasts and roadmaps stated by companies are reported as their targets, not as outcomes. We do not promise or imply any result for readers, customers or investors.</li></ul><h2>Images</h2><ul><li>Images are AI-generated photorealistic scenes. Each is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to the image policy. They do not depict real identifiable people or real news events.</li></ul><h2>Not advice</h2><ul><li>Nothing on the site is investment, legal, medical or other professional advice. Articles about funding or listed companies are reports of announcements, not recommendations.</li></ul><h2>Updates</h2><ul><li>Each article shows its published and last-updated dates. See the <a href=\"corrections.html\">corrections policy</a>.</li></ul><h2>AI assistance</h2><ul><li>The desk may use AI tools to assist with research, outlining, or drafting. AI assistance is not a source. Every factual claim is checked against the cited sources and written in the desk's own words. The desk does not invent quotes, figures, dates, or events.</li></ul><p>Independence: {NAME} is not affiliated with the companies it covers unless stated. Ownership details are in our <a href=\"terms.html\">Terms of Use</a>.</p><p><em>Last updated: 6 December 2026.</em></p>"),
 "terms.html": ("Terms of Use", f"<h1>Terms of Use</h1><p>These Terms govern your use of {NAME}, owned and operated by {L} (\"we\"). By using the site you agree to them.</p><h2>Content</h2><p>All original content is © 2026 {LLC}. You may share links and brief quotations with attribution. Third-party trademarks belong to their owners and are used for identification only.</p><h2>No warranty</h2><p>The site is provided \"as is\" without warranties of any kind. To the fullest extent permitted by law, {LLC} is not liable for any damages arising from your use of the site.</p><h2>Governing law</h2><p>These Terms are governed by the laws of the State of Florida, USA, and any dispute shall be resolved in the state or federal courts located in Florida.</p><h2>Changes</h2><p>We may update these Terms; continued use means acceptance.</p>"),
 "privacy.html": ("Privacy Policy", f"<h1>Privacy Policy</h1><p><em>Last updated: 5 November 2026</em></p><p>This policy explains how {L}, operator of {NAME}, handles information.</p><h2>What we collect</h2><p>{analytics}Our hosting provider (GitHub Pages) may log standard technical data (such as IP address and browser type) for security and operations. If you contact us through the contact form, your name, email address and message are sent by email to the site owner via the FormSubmit.co form service, and we keep them only to respond.</p><h2>Cookies and analytics</h2><p>With your consent, we use <strong>Google Analytics 4</strong> (a service of Google LLC) to understand how readers use the site. It collects information such as pages viewed, time on page, referring site, approximate location (country/city, derived from IP address), device, browser and operating system. Google Analytics 4 does not log or store full IP addresses. It sets first-party cookies named <code>_ga</code> and <code>_ga_&lt;container-id&gt;</code>, which last up to 2 years, to distinguish visitors and sessions.</p><p><strong>Consent and opt-out:</strong> Google Analytics is not loaded and sets no cookies unless you click &ldquo;Accept&rdquo; in our cookie banner (we use Google Consent Mode with analytics storage denied by default). Your choice is stored in your browser&rsquo;s local storage. You can change it at any time via the &ldquo;Cookie settings&rdquo; link in the site footer; declining removes Google Analytics cookies set by this site. You can also install the <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener\">Google Analytics opt-out browser add-on</a>. For how Google uses this data, see <a href=\"https://policies.google.com/privacy\" rel=\"noopener\">Google&rsquo;s Privacy Policy</a> and <a href=\"https://policies.google.com/technologies/partner-sites\" rel=\"noopener\">How Google uses information from sites that use its services</a>.</p><h2>Advertising</h2><p>We may show advertisements through <strong>Google AdSense</strong>, a service of Google LLC. Google and other third-party vendors may use cookies to serve and measure those ads, including ads based on your visits to this site and other sites. You can opt out of personalized advertising at <a href=\"https://adssettings.google.com\" rel=\"noopener\">https://adssettings.google.com</a>.</p><h2>Sharing</h2><p>We do not sell personal information.</p><h2>Your rights</h2><p>You may request access to or deletion of information you sent us through our <a href=\"contact.html\">contact page</a>.</p><h2>Governing law</h2><p>This policy is governed by the laws of the State of Florida, USA.</p>"),
 "image-policy.html": ("Image Policy", f"<h1>Image Policy</h1><p>Images on {NAME} are AI-generated, photorealistic illustrations unless credited otherwise. They are not photographs and do not show real people, products or the actual events described.</p><p>Each AI-generated illustration is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to this page. Where we use a licensed or Creative Commons photograph instead, it is credited under the image with the photographer, the licence and a link to the original.</p><p><em>Last updated: 20 November 2026.</em></p>"),
@@ -552,7 +646,9 @@ legal = {
 CR = "<p>© 2026 Joshua Israel Ventures LLC. All rights reserved. PhotonDispatch is a trade name of Joshua Israel Ventures LLC, a Florida limited liability company.</p>"
 LEGAL = ("terms.html", "privacy.html", "disclaimer.html", "copyright.html", "disclosure.html")
 for f in LEGAL: legal[f] = (legal[f][0], legal[f][1] + CR)
-for f, (t, c) in legal.items(): page(f, f"{t} | {NAME}", (f"{t} for {NAME}, operated by {LLC}." if f in LEGAL else f"{t} for {NAME}."), f'<div class="prose page">{c}</div>', 0)
+for f, (t, c) in legal.items():
+    desc = ABOUT_DESC if f == "about.html" else (f"{t} for {NAME}, operated by {LLC}." if f in LEGAL else f"{t} for {NAME}.")
+    page(f, f"{t} | {NAME}", desc, f'<div class="prose page">{c}</div>', 0)
 page("404.html", f"Page not found | {NAME}", "Page not found.", f'<div class="prose page"><h1>Page not found</h1><p>That page does not exist. <a href="{SITE_URL}/index.html">Go to the latest news</a>.</p></div>', 0, base=SITE_URL + "/")
 
 # sitemap (with image extension), robots, llms, feed, indexnow key
@@ -561,7 +657,8 @@ page("404.html", f"Page not found | {NAME}", "Page not found.", f'<div class="pr
 _img_pol = """<h1>Image policy</h1><p>Most images on PhotonDispatch are AI-generated illustrations. They do not show real events, real photographs or real people as they actually appeared, and they are not photos of the events we report. Each one is labelled <a href="/image-policy/">AI-generated image</a>, and that label links to this page.</p><p>Some articles use Creative Commons photographs. These are credited under the image with the photographer, the licence and a link to the original.</p><p><em>Last updated: 20 November 2026.</em></p>"""
 page("image-policy/index.html", f"Image policy | {NAME}", f"Image policy for {NAME}: how AI-generated and Creative Commons images are labelled.", f'<div class="prose page">{_img_pol}</div>', 1)
 
-urls = [("", max(a.get("updated", a["date"]) for a in A), None)] + [(f"news/{a['slug']}.html", a.get("updated", a["date"]), a["_og"]) for a in A] + [(f"category/{c}.html", BUILD_DATE, None) for c, _ in CATS] + [(f, BUILD_DATE, None) for f in legal] + [("image-policy/", BUILD_DATE, None)] + [(p, d, None) for p, d, _, _ in TOPIC_PAGES]
+_static_updated = {"about.html": _ABOUT_UPDATED, "standards.html": _ABOUT_UPDATED}
+urls = [("", max(a.get("updated", a["date"]) for a in A), None)] + [(f"news/{a['slug']}.html", a.get("updated", a["date"]), a["_og"]) for a in A] + [(f"category/{c}.html", BUILD_DATE, None) for c, _ in CATS] + [(f, _static_updated.get(f, BUILD_DATE), None) for f in legal] + [("image-policy/", BUILD_DATE, None)] + [(p, d, None) for p, d, _, _ in TOPIC_PAGES]
 def sm(u, d, im):
     x = f"<url><loc>{SITE_URL}/{u}</loc><lastmod>{d}</lastmod>"
     if im: x += f"<image:image><image:loc>{im['url']}</image:loc></image:image>"
