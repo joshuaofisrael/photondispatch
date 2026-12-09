@@ -620,7 +620,7 @@
  {
   "slug": "jij-mitsubishi-electric-jhpc-quantum-thermal-fluid-hybrid-solver",
   "date": "2026-11-16",
-  "updated": "2026-11-16",
+  "updated": "2026-12-09",
   "cat": "algorithms",
   "title": "Mitsubishi Electric and Jij will test a hybrid quantum solver for thermal-fluid simulation on Japan's quantum-HPC platform",
   "summary": "Their proposal was accepted into the JHPC-quantum test user programme run by RIKEN and SoftBank, which links quantum computers with supercomputers.",
@@ -629,12 +629,20 @@
    "The project is titled \"Performance Evaluation of a Quantum-Classical Hybrid Linear Solver for Thermal-Fluid Analysis\". Mitsubishi Electric is the lead proposer and Jij the joint proposer. The release says thermal-fluid simulation is used to design products ranging from transport equipment to electronic components and air-conditioning systems, and that larger, more accurate simulations are making computing efficiency a growing problem.",
    "JHPC-quantum is a research and development project run jointly by RIKEN and SoftBank to build system software that connects quantum computers with high-performance computing systems. The test user programme invites proposals that use the platform while it is being developed, to gather feedback and identify promising applications. The work is commissioned by NEDO with support from Japan's Ministry of Economy, Trade and Industry.",
    "Tsuyoshi Yoshida, who leads Mitsubishi Electric's quantum project group, said the company wants to raise the technology's readiness level using the computing resources available. Jij chief executive Yu Yamashiro said the aim is to understand where quantum computing can make a meaningful difference on real industrial problems.",
-   "The release does not give a timeline, the size of the problems to be tested or which quantum hardware will be used. Linear solvers are a common target for hybrid methods because they sit at the heart of many engineering simulations, but useful speed-ups on today's machines are still unproven."
+   "The release does not give a timeline, the size of the problems to be tested or which quantum hardware will be used. Linear solvers are a common target for hybrid methods because they sit at the heart of many engineering simulations, but useful speed-ups on today's machines are still unproven.",
+   "<h2>What the linear solver is doing in the model</h2>",
+   "Thermal-fluid work, in the examples the release gives, includes transport equipment, electronic components and air-conditioning. The usual numerical path chops the physics into a grid. The grid becomes a large set of linear equations: a matrix times an unknown vector equals a known vector. Solving that system is a large part of the classical runtime, which is why a hybrid method aimed at the linear solve is a natural test. Natural does not mean faster. The release does not name the algorithm, the matrix size, the quantum hardware, or a schedule.",
+   "The best-known quantum algorithm for linear systems is the one Aram Harrow, Avinatan Hassidim and Seth Lloyd published in Physical Review Letters in 2009. It prepares a quantum state that encodes the solution. The speedup they describe is for estimating properties of that state, not for printing every entry of the vector. Printing every entry would spend the advantage. Nothing in the Jij and Mitsubishi Electric announcement says they are running that 2009 method. It is named here so the family of ideas is recognisable, not so a programme acceptance can borrow a theorem.",
+   "JHPC-quantum, as the release describes it, is RIKEN and SoftBank's project for software that connects quantum processors with high-performance machines, commissioned by NEDO with support from Japan's industry ministry. A test-user place is a chance to try the platform while it is still being built, and to send feedback. Yoshida's comment is about raising readiness with the computers on offer. Yamashiro's is about learning where the method matters on industrial problems. Both are aims. <a href=\"../guides/how-to-read-a-quantum-claim.html\">How to read a claim</a> is why a slot on a test programme is not a speedup."
   ],
   "sources": [
    {
     "title": "The Quantum Insider: JIJ and Mitsubishi Electric selected for JHPC-quantum programme (press release)",
     "url": "https://thequantuminsider.com/2026/11/16/jij-mitsubishi-electric-jhpc-quantum-thermal-fluid-analysis/"
+   },
+   {
+    "title": "Harrow, Hassidim and Lloyd, Quantum algorithm for linear systems of equations, Physical Review Letters 103, 150502 (2009)",
+    "url": "https://arxiv.org/abs/0811.3171"
    }
   ],
   "image": {
@@ -1820,7 +1828,7 @@
  {
   "slug": "fca-quantum-experimentation-group-financial-crime",
   "date": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-12-09",
   "cat": "policy",
   "title": "UK FCA launches regulator-led quantum experimentation group to tackle financial crime",
   "summary": "The UK Financial Conduct Authority will launch a Quantum Experimentation Group in Q1 2027 to test whether quantum machine learning can help detect money laundering and fraud, using an FCA synthetic dataset. Registration closes 31 December 2026.",
@@ -1832,7 +1840,11 @@
    "<h2>Who can join</h2>",
    "Financial services firms, quantum technology providers and national research laboratories can <a href=\"https://www.fca.org.uk/register-your-interest-quantum-experimentation-group\">register their interest</a> by 31 December 2026. The FCA says the group will support organisations at every stage, from those just exploring use cases to those already running advanced experiments.",
    "<h2>Why it matters</h2>",
-   "The initiative is an experiment, not a deployed supervisory tool, and the FCA does not claim quantum methods already beat conventional fraud detection. It says the group will help it understand the technology's opportunities and limits, the barriers to testing, and what they could mean for regulation."
+   "The initiative is an experiment, not a deployed supervisory tool, and the FCA does not claim quantum methods already beat conventional fraud detection. It says the group will help it understand the technology's opportunities and limits, the barriers to testing, and what they could mean for regulation.",
+   "<h2>A registration window, not a finding</h2>",
+   "The dates are an operations calendar. The FCA's release is dated 5 November 2026. The group is described as launching in the first quarter of 2027. Registration closes on 31 December 2026. A firm that wants a seat uses the form before that December date. A reader looking for a measured comparison will not find one in the release, because the work has not started.",
+   "The dataset sentence is the part worth keeping. Participants will use synthetic data the FCA supplies, because getting hold of suitable real records is one of the barriers the regulator names. Synthetic records let a group try a method without handing over customer files. A result on that set is not automatically a result on a firm's live books. The FCA says it will set the problem statements and sit with the participants, and that the point is to learn the opportunities, the limits and the barriers. That is a goal for the regulator. It is not a claim that a quantum method already beats the tools firms run today.",
+   "Who the FCA says can register: financial services firms, quantum technology providers, and national research laboratories, including organisations that are only beginning to look at uses. The registration page is the document that carries the deadline. Where this sits beside rules that already have dates, rather than experiments that have not begun, is the <a href=\"../category/policy.html\">policy desk</a>. The habit of not promoting a plan into a result is <a href=\"../guides/how-to-read-a-quantum-claim.html\">how to read a claim</a>."
   ],
   "sources": [
    {
@@ -1868,7 +1880,7 @@
  {
   "slug": "d-wave-digital-innovation-award-italy-advantage2",
   "date": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-12-09",
   "cat": "industry",
   "title": "D-Wave wins Digital Innovation Award for Italy's first annealing quantum computer",
   "summary": "D-Wave said it won a 2026 Digital Innovation Award in the Quantum Computing and High-Performance Computing category for its project to deploy an Advantage2 annealing quantum computer in Italy with Swiss Quantum Technology and the Q-Alliance.",
@@ -1878,12 +1890,24 @@
    "D-Wave added that Nicole Scourti, its Government Affairs Lead for EMEA, accepted the award in Italy last month, and thanked the Digital Innovation Forum organisers and its partners.",
    "<h2>How to read it</h2>",
    "This is an industry award for a deployment project, not a new hardware result or a performance benchmark. The post does not give an installation date, a customer list or contract value for the Italian system. Annealing machines such as Advantage2 are designed for optimisation problems and differ from the gate-based systems most rivals are building.",
-   "Photon Dispatch treats the <a href=\"https://x.com/dwavequantum/status/2118817462448009240\">6 November post</a> as the public record for the award and the Italy project description."
+   "Photon Dispatch treats the <a href=\"https://x.com/dwavequantum/status/2118817462448009240\">6 November post</a> as the public record for the award and the Italy project description.",
+   "<h2>An annealer is not a gate-model chip</h2>",
+   "D-Wave's product pages describe annealing as a search for a low-energy configuration, used on optimization problems, and they describe gate-model machines as a separate effort. The Advantage2 datasheet says that annealing system has 4,400+ qubits and 20-way connectivity. Those figures are D-Wave's, for the product line. The 6 November post about the Italian award did not say the machine destined for Italy has that many qubits. It did not give an installation date or a price. Copying the datasheet number onto the award would invent a detail the post left out.",
+   "What the post does support is narrower. A forum gave a prize in a quantum and high-performance computing category. D-Wave named Swiss Quantum Technology SA and the Q-Alliance as partners on a project to deploy an Advantage2 system, and it said Nicole Scourti accepted the award in Italy the previous month. An award plus a partner list is not an error-rate paper. If a roundup sets this beside a superconducting gate-fidelity result, it is mixing two products. The rows are separated in <a href=\"../guides/qubit-hardware-compared.html\">the hardware comparison</a>.",
+   "Keep the <a href=\"https://x.com/dwavequantum/status/2118817462448009240\">6 November post</a> as the record of the prize. Use the datasheet only as background on what Advantage2 is, not as a new measurement from Italy."
   ],
   "sources": [
    {
     "title": "D-Wave on X: 2026 Digital Innovation Award for Italy's first annealing quantum computer",
     "url": "https://x.com/dwavequantum/status/2118817462448009240"
+   },
+   {
+    "title": "D-Wave product overview: annealing and gate-model systems described as different jobs",
+    "url": "https://www.dwavequantum.com/solutions-and-products/product-overview/"
+   },
+   {
+    "title": "D-Wave Advantage2 datasheet (4,400+ qubits, 20-way connectivity)",
+    "url": "https://www.dwavequantum.com/media/3ikjqkyw/d-wave-advantage2-data-sheet-final.pdf"
    }
   ],
   "image": {
@@ -1910,7 +1934,7 @@
  {
   "slug": "nqcc-phasecraft-enterprise-licence-sparq",
   "date": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-12-09",
   "cat": "industry",
   "title": "UK's National Quantum Computing Centre signs Phasecraft software licence for SparQ users",
   "summary": "The UK National Quantum Computing Centre has signed an enterprise licence with Phasecraft, giving UK businesses, researchers and public sector users access to its Magritte, Monet and Mondrian quantum software. Applications open in late November 2026.",
@@ -1922,7 +1946,11 @@
    "Participants will work with one of three Phasecraft tools. Magritte is for materials and molecular modelling, covering resource estimation and quantum circuit construction. Monet is a quantum-enhanced density functional theory tool for modelling materials and molecules. Mondrian is a quantum-enhanced optimisation platform for problems in areas such as finance, logistics or infrastructure, available through a web interface or API.",
    "<h2>Who can apply</h2>",
    "The NQCC and Phasecraft will invite proposals from UK businesses and researchers with challenges in materials science, chemistry and optimisation, with support from Phasecraft's scientists and engineers. Places are also reserved for the NQCC and academics doing non-commercial research.",
-   "Access to the software does not by itself show that quantum methods beat classical ones for a given problem. Results will depend on the problems chosen and the hardware used."
+   "Access to the software does not by itself show that quantum methods beat classical ones for a given problem. Results will depend on the problems chosen and the hardware used.",
+   "<h2>A licence is access, not a benchmark</h2>",
+   "An enterprise licence means the centre can hand Phasecraft's software to a class of UK users. Simon Plant's remark, that this is the first time quantum software is available through SparQ, is about the shape of the programme. SparQ had been a way to reach hardware. Adding software changes what a user is given. It does not, on its own, show that Magritte, Monet or Mondrian beats a classical code on a problem you can name.",
+   "Phasecraft's description splits the three tools by job. Magritte is for materials and molecules, including resource estimates and building circuits. Monet is a quantum-enhanced density functional theory tool, again for materials and molecules. Mondrian is an optimization platform, offered through a web page or an API, with finance, logistics and infrastructure named as example areas. A proposal has to bring a problem. The announcement says applications open in late November 2026 and the first cohort starts in spring 2027. Seats are also held back for the NQCC itself and for academics doing non-commercial research.",
+   "If you are thinking of applying, the questions the release leaves open are the ones that matter: which tool fits the problem, which hardware the circuits will run on, and what classical baseline you will show. Phasecraft says its scientists and engineers will support the users. That is a staffing promise. The method for keeping access separate from a performance claim is <a href=\"../guides/how-to-read-a-quantum-claim.html\">how to read a claim</a>."
   ],
   "sources": [
    {
@@ -2004,7 +2032,7 @@
  {
   "slug": "deepmind-rsa-1024-ai-cryptanalysis",
   "date": "2026-11-07",
-  "updated": "2026-11-07",
+  "updated": "2026-12-09",
   "cat": "algorithms",
   "title": "DeepMind says AI agents uncovered two weaknesses in legacy 1024-bit RSA",
   "summary": "Google DeepMind said on 6 November 2026 that human-guided AI agents uncovered two major weaknesses in legacy 1024-bit RSA cryptosystems, while stressing that modern 2048-bit systems remain safe from those specific exploits.",
@@ -2012,7 +2040,12 @@
    "<strong>Short answer:</strong> Google DeepMind <a href=\"https://x.com/GoogleDeepMind/status/2118755418675765656\">announced on X</a> on 6 November 2026 that human-guided AI agents uncovered two major weaknesses in legacy 1024-bit RSA cryptosystems. A follow-up post said modern 2048-bit systems remain safe from those specific exploits. Demis Hassabis amplified the thread.",
    "DeepMind framed the work as accelerating the science of stress-testing encryption. VP of science Pushmeet Kohli's linked essay, cited in the DeepMind posts, expands on signature and factorization advances against obsolete 1024-bit schemes. DeepMind's own caveat is that historical hardness assumptions need continuous testing as AI-enabled math improves.",
    "<h2>What defenders should take away</h2>",
-   "The public claim is about legacy RSA-1024, not a break of current recommended key sizes. DeepMind presents the results as a reason to keep stress-testing older standards ahead of future threats. Until peer-reviewed writeups and independent reproductions land, treat the <a href=\"https://x.com/GoogleDeepMind/status/2118755418675765656\">DeepMind X announcement</a> as the company's research notice."
+   "The public claim is about legacy RSA-1024, not a break of current recommended key sizes. DeepMind presents the results as a reason to keep stress-testing older standards ahead of future threats. Until peer-reviewed writeups and independent reproductions land, treat the <a href=\"https://x.com/GoogleDeepMind/status/2118755418675765656\">DeepMind X announcement</a> as the company's research notice.",
+   "<h2>What 1024-bit means, and what NIST already said about it</h2>",
+   "A 1024-bit RSA modulus is 1024 bits long. NIST Special Publication 800-131A Revision 2, dated March 2019, disallows RSA moduli shorter than 2048 bits for generating new digital signatures. For checking signatures that already exist, a modulus of at least 1024 bits and below 2048 bits is listed as legacy use. Legacy use is not permission to protect new data with that key. DeepMind's posts, as this story reported them, were about weaknesses in that older size, and a follow-up said 2048-bit systems were not affected by those specific weaknesses.",
+   "The posts did not spell out the two weaknesses. This page will not invent them. Until there is a paper a reader can open, the public record is the company's notice, plus the caveat DeepMind attached about hardness assumptions and AI-assisted mathematics.",
+   "Shor's algorithm is a different threat. It is a quantum procedure for period-finding, which is the step that makes factoring efficient on a large enough machine. <a href=\"what-is-shors-algorithm.html\">Our Shor explainer</a> keeps that claim inside the hardware it actually requires. DeepMind's notice is about classical work, with AI in the loop, on legacy key sizes. Both can be worth knowing. They are not one result. The calendar for retiring public-key algorithms that a future quantum computer would threaten is <a href=\"nist-ir-8547-public-key-2030-2035.html\">NIST IR 8547</a>, not this thread on X.",
+   "SP 800-131A is written for federal use. It does not say that every 1024-bit key on the internet has been broken, and DeepMind's posts did not say that either. If you still have a 1024-bit certificate somewhere, the NIST document is the reason it should already have been retired, quantum computer or not."
   ],
   "sources": [
    {
@@ -2022,6 +2055,10 @@
    {
     "title": "Demis Hassabis RT of DeepMind cryptanalysis post",
     "url": "https://x.com/demishassabis/status/2118774917177000280"
+   },
+   {
+    "title": "NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths (March 2019)",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-131Ar2.pdf"
    }
   ],
   "image": {
@@ -3138,7 +3175,7 @@
  {
   "slug": "qilimanjaro-19-6m-series-a-first-close-indra-sett",
   "date": "2026-10-14",
-  "updated": "2026-10-24",
+  "updated": "2026-12-09",
   "cat": "industry",
   "title": "Qilimanjaro raises €19.6 million Series A first close led by Indra Group",
   "summary": "Barcelona's Qilimanjaro Quantum Tech says it closed €19.6 million, with €10 million from Indra Group via IndraMind and €9.6 million from Spain's SETT.",
@@ -3146,7 +3183,11 @@
    "<strong>Short answer:</strong> Qilimanjaro Quantum Tech, a Barcelona quantum computing company, announced on 14 October 2026 a €19.6 million first close of its Series A round. Indra Group led with €10 million through IndraMind, and Spain's public technology investor SETT added €9.6 million, according to the company.",
    "Qilimanjaro says it expects to complete the round in the fourth quarter of 2026 with Avançsa and other existing investors. It says the money will go towards scaling and industrialising its quantum computers, developing new generations of chips and expanding manufacturing and deployment capacity.",
    "Founded in 2019, Qilimanjaro describes itself as Spain's only full-stack quantum computing company. It builds digital and analog processors based on superconducting fluxonium qubits and combines them with classical high-performance computing in what it calls multimodal systems for optimisation, simulation and AI problems.",
-   "Indra Group framed the investment as a way to speed up the application of quantum technology in physics and robotics. SETT is part of Spain's Ministry for Digital Transformation and Public Administration, according to the Qilimanjaro announcement."
+   "Indra Group framed the investment as a way to speed up the application of quantum technology in physics and robotics. SETT is part of Spain's Ministry for Digital Transformation and Public Administration, according to the Qilimanjaro announcement.",
+   "<h2>A first close is not the whole round, and it is not a benchmark</h2>",
+   "Indra's €10 million and SETT's €9.6 million add to the €19.6 million Qilimanjaro called a first close. The company said it expected to finish the round in the fourth quarter of 2026 with Avançsa and other existing investors. Until that later close is announced, €19.6 million is the amount named for this step. It is not evidence that the rest of the money has arrived.",
+   "The technical line in the announcement is that Qilimanjaro builds superconducting processors based on fluxonium qubits, digital and analog, and pairs them with classical high-performance computers. Fluxonium is a superconducting circuit. The paper people cite for it is Manucharyan, Koch, Glazman and Devoret, Science, 2009. Qilimanjaro's post does not add a qubit count, an error rate, or a benchmark, and the financing does not fill those gaps. Indra's comment, that the stake should speed work in physics and robotics, is Indra's comment.",
+   "The company says the money goes to scaling and industrialising its machines, to new generations of chips, and to manufacturing and deployment capacity. Those are uses of funds, in its words. Where fluxonium sits among the other hardware we cover is <a href=\"../guides/qubit-hardware-compared.html\">the hardware guide</a>. Why a financing story is filed differently from a fidelity story is <a href=\"../guides/how-to-read-a-quantum-claim.html\">how to read a claim</a>."
   ],
   "analysis": [
    "The announcement is a financing milestone. It does not include qubit counts, error rates or benchmark results, so it says nothing new about the performance of Qilimanjaro's processors."
@@ -3164,6 +3205,10 @@
    {
     "title": "SETT: La SETT invierte 9,6 millones en Qilimanjaro (Spanish)",
     "url": "https://sett.gob.es/la-sett-invierte-96-millones-en-la-empresa-espanola-qilimanjaro-quantum-tech-experta-en-tecnologia-cuantica/"
+   },
+   {
+    "title": "Manucharyan, Koch, Glazman and Devoret, Fluxonium: single Cooper-pair circuit free of charge offsets, Science 326, 113 (2009)",
+    "url": "https://doi.org/10.1126/science.1175552"
    }
   ],
   "image": {
@@ -3190,7 +3235,7 @@
  {
   "slug": "uk-78m-quantum-sensing-networking-quest-apprentices",
   "date": "2026-10-13",
-  "updated": "2026-10-24",
+  "updated": "2026-12-09",
   "cat": "policy",
   "title": "UK puts £78 million into quantum sensing, networking and apprenticeships",
   "summary": "The UK government announced £78 million for quantum: £50 million for sensing and navigation projects, £20 million for networking and £8 million for apprentices.",
@@ -3199,7 +3244,12 @@
    "The £50 million is delivered through UKRI's Sensing and Positioning, Navigation and Timing competition. The government says winning projects include railway fault detectors, portable eye scanners and navigation systems that work when GPS fails.",
    "UKRI's £20 million Enabling Commercial Quantum Networking competition will help UK companies build components such as lasers and photonic chips, and the government names Sheffield-based Aegiq as one company it will support.",
    "The QuEST Apprentices expansion aims to equip 150 engineering apprentices with quantum skills by 2030, UKRI says. It includes QuEST North, which extends the programme from businesses incubated at Harwell in Oxfordshire to the North West.",
-   "UKRI says the funding is part of the government's mission to make the UK a world leader in quantum sensing by 2030, which it says is backed by up to £2 billion of investment announced earlier this year."
+   "UKRI says the funding is part of the government's mission to make the UK a world leader in quantum sensing by 2030, which it says is backed by up to £2 billion of investment announced earlier this year.",
+   "<h2>What the three pots actually buy</h2>",
+   "The £50 million, £20 million and £8 million add to the £78 million in the announcement. That check is worth doing, because the pots are not three ways of saying the same thing. The sensing competition is for products. The government named railway fault detectors, portable eye scanners, and navigation that still works when GPS does not. This page does not list every winner. Those examples are the ones the release chose to put in public.",
+   "The £20 million networking competition is for components. UKRI's account names lasers and photonic chips, and the government names Sheffield-based Aegiq as one company it will support. A component programme is not a national quantum computer, and the release does not pretend that it is.",
+   "The apprenticeship money is a training target. UKRI says the aim is to equip 150 engineering apprentices with quantum skills by 2030, including QuEST North, which extends a scheme that had been centred on businesses incubated at Harwell into the North West. A target for 2030 is not a class that has already graduated. If a later update says how many apprentices have started, that will be a different story.",
+   "UKRI also places the package inside a wider mission: making the UK a leader in quantum sensing by 2030, which it says is backed by up to £2 billion announced earlier in the year. That larger figure is not a new cheque in this release. It is the earlier envelope, as UKRI describes it. Readers who need the transition dates a network team can put on a calendar should look at a different document, from a different government: <a href=\"nist-ir-8547-public-key-2030-2035.html\">NIST IR 8547</a>. How a budget line gets misread as a scientific result is part of <a href=\"../guides/how-to-read-a-quantum-claim.html\">how to read a claim</a>."
   ],
   "sources": [
    {

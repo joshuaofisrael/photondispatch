@@ -7,6 +7,7 @@ See README.md for the daily routine (adding articles, images, 'why it's trending
 """
 import sys, json, os, html, datetime, shutil, re
 import topic_hubs
+import evergreen
 
 # ---------------------------------------------------------------- config
 SITE_URL = "https://photondispatch.com"  # <-- ONLY place to change the domain
@@ -21,6 +22,7 @@ INDEXNOW_KEY = "8cb05bd1e79a50594f6726934d66a801"
 ADS_TXT = ""  # AdSense detached 21 Nov 2026 until the account is approved (see seo-central/site-seo-rules.md). Do not re-add.
 DESC = "Independent, answer-first quantum computing and quantum technology news: hardware, algorithms, industry and funding, research and policy."
 OUT = "docs"; ASSET_VER = "6"
+SKIP_IMAGES = os.environ.get("PHOTON_SKIP_IMAGES") == "1"  # skip rewriting docs/img when outputs already exist
 # ----------------------------------------------------------------
 
 TODO_IMAGES = []
@@ -93,6 +95,8 @@ HERO_SVG = '''<svg class="hero-fx" viewBox="0 0 1200 520" preserveAspectRatio="x
 IMG_DIRS_READY = False
 def make_images(name, spec):
     """Create docs/img/<name>.jpg (1200x630, og), <name>-1200.webp, <name>-600.webp from a photo spec or generated art."""
+    if SKIP_IMAGES and os.path.exists(f"{OUT}/img/{name}.jpg") and os.path.exists(f"{OUT}/img/{name}-1200.webp"):
+        return
     from PIL import Image
     os.makedirs(OUT + "/img", exist_ok=True)
     if True:
@@ -117,6 +121,19 @@ def make_inline(slug, n, spec):
     import shutil
     from PIL import Image
     f = spec["file"]
+    name = f"{slug}-{n}"
+    out1200 = f"{OUT}/img/{name}-1200.webp"
+    out600 = f"{OUT}/img/{name}-600.webp"
+    if SKIP_IMAGES and os.path.exists(out1200) and os.path.exists(out600):
+        im = Image.open(out1200)
+        im6 = Image.open(out600)
+        p = f if os.path.isabs(f) else os.path.join(ASSETS_DIR, f)
+        keep = os.path.join("src-img", "inline", os.path.basename(f))
+        src = keep if os.path.exists(keep) else p
+        srcw = im.size[0]
+        if os.path.exists(src):
+            srcw = Image.open(src).size[0]
+        return {"name": name, "w": im.size[0], "h": im.size[1], "w6": im6.size[0], "h6": im6.size[1], "src": src, "srcw": srcw}
     p = f if os.path.isabs(f) else os.path.join(ASSETS_DIR, f)
     keep = os.path.join("src-img", "inline", os.path.basename(f))
     if os.path.exists(p):
@@ -151,9 +168,9 @@ def credit_html(im):
     return s + f' · {esc(im["license"])}'
 
 # ---------------------------------------------------------------- page shell
-def page(path, title, desc, content, depth=0, ld=None, typ="website", image=None, base=None, extra_head=""):
+def page(path, title, desc, content, depth=0, ld=None, typ="website", image=None, base=None, extra_head="", canonical=None):
     r = base if base is not None else "../" * depth
-    url = SITE_URL + "/" + path.replace("index.html", "")
+    url = canonical or (SITE_URL + "/" + path.replace("index.html", ""))
     catnav = "".join(f'<a href="{r}category/{c}.html">{t}</a>' for c, t in CATS)
     og = image or {"url": f"{SITE_URL}/img/og-default.jpg", "alt": NAME + ": quantum technology news"}
     extra_ld = ld if isinstance(ld, list) else ([ld] if ld else [])
@@ -178,25 +195,29 @@ def page(path, title, desc, content, depth=0, ld=None, typ="website", image=None
     p = os.path.join(OUT, path); os.makedirs(os.path.dirname(p) or OUT, exist_ok=True); open(p, "w", encoding="utf-8").write(h)
 
 # ---------------------------------------------------------------- build
-shutil.rmtree(OUT + "/img", ignore_errors=True); os.makedirs(OUT + "/news", exist_ok=True); os.makedirs(OUT + "/assets", exist_ok=True)
+if not SKIP_IMAGES:
+    shutil.rmtree(OUT + "/img", ignore_errors=True)
+os.makedirs(OUT + "/img", exist_ok=True); os.makedirs(OUT + "/news", exist_ok=True); os.makedirs(OUT + "/assets", exist_ok=True)
 for f in ("style.css", "app.js", "consent.js"): shutil.copy("assets/" + f, f"{OUT}/assets/{f}")
 
 # site-level images
 open(OUT + "/favicon.svg", "w").write(MARK.replace(' aria-hidden="true"', ""))
-try:
-    import cairosvg
-    cairosvg.svg2png(bytestring=MARK.encode(), write_to=OUT + "/favicon-32.png", output_width=32, output_height=32)
-    cairosvg.svg2png(bytestring=MARK.encode(), write_to=OUT + "/apple-touch-icon.png", output_width=180, output_height=180)
-    cairosvg.svg2png(bytestring=MARK.encode(), write_to=OUT + "/logo.png", output_width=512, output_height=512)
-except ImportError:
-    print("WARN: cairosvg missing; kept existing icon PNGs")
+if not (SKIP_IMAGES and os.path.exists(OUT + "/favicon-32.png") and os.path.exists(OUT + "/logo.png")):
+    try:
+        import cairosvg
+        cairosvg.svg2png(bytestring=MARK.encode(), write_to=OUT + "/favicon-32.png", output_width=32, output_height=32)
+        cairosvg.svg2png(bytestring=MARK.encode(), write_to=OUT + "/apple-touch-icon.png", output_width=180, output_height=180)
+        cairosvg.svg2png(bytestring=MARK.encode(), write_to=OUT + "/logo.png", output_width=512, output_height=512)
+    except ImportError:
+        print("WARN: cairosvg missing; kept existing icon PNGs")
 HERO_SPEC = {"src": "src-img/photon-hero.jpg", "crop": [0, 0.05, 1.0], "ai": True, "alt": "Gold-plated cryogenic quantum computer chandelier in a dim violet-lit lab"}
 make_images("og-default", HERO_SPEC)
-from PIL import Image as _I
-_h = _I.open(HERO_SPEC["src"]).convert("RGB")
-_h.resize((1920, 1080), _I.LANCZOS).save(OUT + "/img/hero-1920.webp", "WEBP", quality=70, method=6)
-_h.resize((1200, 675), _I.LANCZOS).save(OUT + "/img/hero-1200.webp", "WEBP", quality=74, method=6)
-_h.save(OUT + "/img/hero.jpg", "JPEG", quality=76, optimize=True, progressive=True)
+if not (SKIP_IMAGES and os.path.exists(OUT + "/img/hero-1920.webp") and os.path.exists(OUT + "/img/hero.jpg")):
+    from PIL import Image as _I
+    _h = _I.open(HERO_SPEC["src"]).convert("RGB")
+    _h.resize((1920, 1080), _I.LANCZOS).save(OUT + "/img/hero-1920.webp", "WEBP", quality=70, method=6)
+    _h.resize((1200, 675), _I.LANCZOS).save(OUT + "/img/hero-1200.webp", "WEBP", quality=74, method=6)
+    _h.save(OUT + "/img/hero.jpg", "JPEG", quality=76, optimize=True, progressive=True)
 if os.path.exists(OUT + "/og.svg"): os.remove(OUT + "/og.svg")
 
 def has_img(a): return bool(a.get("image"))
@@ -224,7 +245,7 @@ sections += '<section class="sec"><div class="w"><h2 class="sh">What we cover</h
 hero = (f'<section class="hero hero-photo"><picture><source type="image/webp" srcset="img/hero-1200.webp 1200w, img/hero-1920.webp 1920w" sizes="100vw">'
         f'<img class="hero-bg" src="img/hero.jpg" width="1920" height="1080" alt="Gold-plated cryogenic quantum computer chandelier in a dim violet-lit lab (AI-generated image)" fetchpriority="high" decoding="async"></picture>'
         f'<div class="hero-shade"></div>{HERO_SVG}<div class="w"><div class="hero-tx"><span class="kicker">Quantum technology · daily</span><h1>Quantum news, <em>answered first.</em></h1><p>{esc(DESC)}</p><p class="byline">By <a rel="author" href="about.html">PhotonDispatch Staff</a></p><a class="btn" href="#latest">Read the latest</a><a class="btn ghost" href="feed.xml">RSS feed</a><p class="cap">{ai_caption()}</p></div></div></section>')
-page("index.html", f"{NAME}: Quantum Computing & Quantum Tech News", DESC, hero + sections, 0, extra_head='<link rel="preload" as="image" type="image/webp" href="img/hero-1200.webp" imagesrcset="img/hero-1200.webp 1200w, img/hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">')
+page("index.html", f"{NAME}: Quantum Computing & Quantum Tech News", DESC, hero + evergreen.home_guides() + sections, 0, extra_head='<link rel="preload" as="image" type="image/webp" href="img/hero-1200.webp" imagesrcset="img/hero-1200.webp 1200w, img/hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">')
 
 def crumbs_html(items):
     """items: list of (href or None, label). The last item is the current page."""
@@ -528,7 +549,8 @@ for c, t in CATS:
     cat_url = f"{SITE_URL}/category/{c}.html"
     cat_ld = crumb_ld([(SITE_URL + "/", "Home"), (cat_url, t)])
     cat_top = crumbs_html([("../index.html", "Home"), (None, t)]) + f'<p class="byline">By <a rel="author" href="../about.html">{NAME} Staff</a></p>'
-    page(f"category/{c}.html", f"{t} | Quantum News | {NAME}", f"Latest quantum {t.lower()} news from {NAME}.", f'<section class="sec"><div class="w">{cat_top}<h1 class="sh">{t}</h1><div class="grid">{g}</div></div></section>', 1, cat_ld)
+    cat_intro = f'<div class="prose" style="max-width:740px;margin:0 0 8px;padding:0">{evergreen.category_intro(c)}</div>'
+    page(f"category/{c}.html", f"{t} | Quantum News | {NAME}", f"Latest quantum {t.lower()} news from {NAME}.", f'<section class="sec"><div class="w">{cat_top}<h1 class="sh">{t}</h1>{cat_intro}<div class="grid">{g}</div></div></section>', 1, cat_ld)
 import topic_hubs
 TOPIC_PAGES = topic_hubs.build(A, page, card, esc, SITE_URL, {"crumbs": crumbs_html, "crumb_ld": crumb_ld, "nextreads": nextreads_html, "compare": compare_html})
 L = f"<strong>{LLC}</strong>"
@@ -537,20 +559,20 @@ CLOG = "<p>No corrections yet.</p>" if not CORRECTIONS else "<ul>" + "".join(f'<
 CONTACT = (f'<p>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>' if EMAIL else '') + f'<p>Open an issue on our public tracker: <a href="{ISSUES}" rel="noopener">{ISSUES}</a></p>'
 analytics = "We use Cloudflare Web Analytics, a privacy-focused service that measures page views without cookies or cross-site tracking. " if CF_BEACON_TOKEN else ""
 FORM = f'''<h2>Send us a message</h2><div id="thanks" class="note" role="status" tabindex="-1" hidden><h2>Thank you</h2><p>Your message has been sent. We will reply if a response is needed.</p></div><form id="cf" class="cf" method="POST" action="https://formsubmit.co/{FORM_TO}" data-ajax="https://formsubmit.co/ajax/{FORM_TO}"><p><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120"></p><p><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200"></p><p><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="6" required maxlength="4000"></textarea></p><input type="text" name="_honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input type="hidden" name="_subject" value="PhotonDispatch contact"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="{SITE_URL}/contact.html?sent=1#thanks"><p><button type="submit" class="btn">Send message</button></p><p id="cf-err" role="alert" hidden>Sorry, the message could not be sent. Please try again, or use the GitHub link below.</p><p class="fine">Messages are emailed to the site owner only so we can respond. They are not shared or sold. See our <a href="privacy.html">privacy policy</a>.</p></form>'''
-legal = {
-"about.html": ("About", f"<h1>About {NAME}</h1><p>{NAME} is an independent publication covering quantum computing and quantum technology: hardware, algorithms, industry and funding, research and policy. Our brand line: <strong>quantum news, answered first.</strong> Every story is written originally, leads with the answer, and links to the sources its facts come from. We do not invent facts or quotes. See our <a href=\"standards.html\">editorial standards</a>, <a href=\"corrections.html\">corrections policy</a> and <a href=\"contact.html\">contact page</a>.</p><h2>Who writes this</h2><p>Stories carry the byline {NAME} Staff. That is this site's editorial desk, not a named outside expert and not a personal biography. We do not publish staff credentials.</p><h2>Images</h2><p>All images on {NAME} are AI-generated, photorealistic scenes created for illustration. Each one is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to our image policy. They are generic and do not depict real people or real news events.</p>"),
-"contact.html": ("Contact", f"<h1>Contact</h1>{FORM}<h2>Alternative: public issue tracker</h2>{CONTACT}<p>For corrections, please include the article link, the sentence in question, and a source that supports the fix. Please do not post private personal information in a public issue. See our <a href=\"corrections.html\">corrections policy</a>.</p>"),
-"corrections.html": ("Corrections Policy", f"<h1>Corrections Policy</h1><p>We aim to be accurate. If we get something wrong, we fix it and say so.</p><h2>How we correct</h2><ul><li>Factual errors are corrected in the article as soon as they are verified, and the article's <strong>Last updated</strong> date changes.</li><li>Significant corrections are logged below with the date and what changed.</li><li>If a claim cannot be verified against a cited source, we soften it or remove it.</li><li>We will review and, where justified, remove or amend content about a named person or company on request, once the concern is identified and the sources checked.</li></ul><h2>How to report an error</h2>{CONTACT}<h2>Corrections log</h2>{CLOG}"),
-"standards.html": ("Editorial Standards", f"<h1>Editorial Standards: Sources and Ethics</h1><h2>Sourcing</h2><ul><li>Every factual claim must trace to a named, linkable source (company announcement, regulator or government release, filing, or reputable news outlet) listed at the bottom of the article.</li><li>We prefer primary sources and say when a claim is only a company's own statement (\"according to the company\").</li><li>We do not publish unsourced numbers, dates, or quotes. If we cannot verify something, we leave it out.</li></ul><h2>Original writing</h2><ul><li>Articles are written in our own words. We use only brief, attributed quotations.</li></ul><h2>Fairness</h2><ul><li>We do not state or imply wrongdoing by any person or company unless an authoritative source reports it, and then we attribute it.</li><li>We do not speculate about individuals.</li></ul><h2>Opinion and analysis</h2><ul><li>Analysis and opinion are clearly labelled as such and kept separate from reported facts.</li></ul><h2>Company announcements vs. verified claims</h2><ul><li>Statements, figures and timelines that come from a company's own announcement are attributed to that company, and we say when they have not been independently verified.</li><li>We describe something as confirmed only where an independent source we cite supports it.</li><li>Targets, forecasts and roadmaps stated by companies are reported as their targets, not as outcomes. We do not promise or imply any result for readers, customers or investors.</li></ul><h2>Images</h2><ul><li>Images are AI-generated photorealistic scenes. Each is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to the image policy. They do not depict real identifiable people or real news events.</li></ul><h2>Not advice</h2><ul><li>Nothing on the site is investment, legal, medical or other professional advice. Articles about funding or listed companies are reports of announcements, not recommendations.</li></ul><h2>Updates</h2><ul><li>Each article shows its published and last-updated dates. See the <a href=\"corrections.html\">corrections policy</a>.</li></ul><p>Independence: {NAME} is not affiliated with the companies it covers unless stated. Ownership details are in our <a href=\"terms.html\">Terms of Use</a>.</p><p><em>Last updated: 20 November 2026.</em></p>"),
-"terms.html": ("Terms of Use", f"<h1>Terms of Use</h1><p>These Terms govern your use of {NAME}, owned and operated by {L} (\"we\"). By using the site you agree to them.</p><h2>Content</h2><p>All original content is © 2026 {LLC}. You may share links and brief quotations with attribution. Third-party trademarks belong to their owners and are used for identification only.</p><h2>No warranty</h2><p>The site is provided \"as is\" without warranties of any kind. To the fullest extent permitted by law, {LLC} is not liable for any damages arising from your use of the site.</p><h2>Governing law</h2><p>These Terms are governed by the laws of the State of Florida, USA, and any dispute shall be resolved in the state or federal courts located in Florida.</p><h2>Changes</h2><p>We may update these Terms; continued use means acceptance.</p>"),
-"privacy.html": ("Privacy Policy", f"<h1>Privacy Policy</h1><p><em>Last updated: 5 November 2026</em></p><p>This policy explains how {L}, operator of {NAME}, handles information.</p><h2>What we collect</h2><p>{analytics}Our hosting provider (GitHub Pages) may log standard technical data (such as IP address and browser type) for security and operations. If you contact us through the contact form, your name, email address and message are sent by email to the site owner via the FormSubmit.co form service, and we keep them only to respond.</p><h2>Cookies and analytics</h2><p>With your consent, we use <strong>Google Analytics 4</strong> (a service of Google LLC) to understand how readers use the site. It collects information such as pages viewed, time on page, referring site, approximate location (country/city, derived from IP address), device, browser and operating system. Google Analytics 4 does not log or store full IP addresses. It sets first-party cookies named <code>_ga</code> and <code>_ga_&lt;container-id&gt;</code>, which last up to 2 years, to distinguish visitors and sessions.</p><p><strong>Consent and opt-out:</strong> Google Analytics is not loaded and sets no cookies unless you click &ldquo;Accept&rdquo; in our cookie banner (we use Google Consent Mode with analytics storage denied by default). Your choice is stored in your browser&rsquo;s local storage. You can change it at any time via the &ldquo;Cookie settings&rdquo; link in the site footer; declining removes Google Analytics cookies set by this site. You can also install the <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener\">Google Analytics opt-out browser add-on</a>. For how Google uses this data, see <a href=\"https://policies.google.com/privacy\" rel=\"noopener\">Google&rsquo;s Privacy Policy</a> and <a href=\"https://policies.google.com/technologies/partner-sites\" rel=\"noopener\">How Google uses information from sites that use its services</a>.</p><h2>Advertising</h2><p>We may show advertisements through <strong>Google AdSense</strong>, a service of Google LLC. Google and other third-party vendors may use cookies to serve and measure those ads, including ads based on your visits to this site and other sites. You can opt out of personalized advertising at <a href=\"https://adssettings.google.com\" rel=\"noopener\">https://adssettings.google.com</a>.</p><h2>Sharing</h2><p>We do not sell personal information.</p><h2>Your rights</h2><p>You may request access to or deletion of information you sent us through our <a href=\"contact.html\">contact page</a>.</p><h2>Governing law</h2><p>This policy is governed by the laws of the State of Florida, USA.</p>"),
-"image-policy.html": ("Image Policy", f"<h1>Image Policy</h1><p>Images on {NAME} are AI-generated, photorealistic illustrations unless credited otherwise. They are not photographs and do not show real people, products or the actual events described.</p><p>Each AI-generated illustration is labelled <a href=\"image-policy/\">AI-generated image</a>, and that label links to this page. Where we use a licensed or Creative Commons photograph instead, it is credited under the image with the photographer, the licence and a link to the original.</p><p><em>Last updated: 20 November 2026.</em></p>"),
-"disclaimer.html": ("Disclaimer", f"<h1>Disclaimer</h1><p>Content on {NAME} is for general information only and is not investment, legal or professional advice. We work to verify facts against cited sources but cannot guarantee completeness, accuracy or timeliness, and we accept no liability for any loss or damage arising from reliance on the content, to the fullest extent permitted by law. Reports of funding, earnings or company plans are summaries of announcements, not recommendations to buy, sell or hold any security. Images are AI-generated illustrations and not photographs of real events. {NAME} is not affiliated with any company it covers unless stated. Company names, product names and logos are trademarks of their owners. {NAME} is owned and operated by {L}, and this disclaimer is governed by the laws of the State of Florida, USA.</p>"),
-"copyright.html": ("Copyright and DMCA Policy", f"<h1>Copyright and DMCA Policy</h1><p>All original articles, text and AI-generated images on {NAME} are owned by {L} unless otherwise noted. You may link to our articles and quote brief excerpts with attribution and a link back. Republishing full articles or images requires written permission.</p><h2>Reporting infringement (DMCA)</h2><p>If you believe material on {NAME} infringes your copyright, send a notice through our <a href=\"contact.html\">contact form</a> that includes: (1) your physical or electronic signature; (2) identification of the copyrighted work; (3) the URL of the material you claim is infringing; (4) your contact information; (5) a statement that you have a good-faith belief the use is not authorized by the copyright owner, its agent or the law; and (6) a statement, under penalty of perjury, that the information is accurate and that you are the owner or authorized to act on the owner's behalf. We will review valid notices promptly and remove or disable access to infringing material where appropriate.</p><h2>Counter-notice</h2><p>If your material was removed and you believe this was a mistake, you may send a counter-notice through the same form with the details required by 17 U.S.C. § 512(g).</p><h2>Trademarks</h2><p>Company and product names mentioned on the site are trademarks of their respective owners and are used for identification only.</p><h2>Governing law</h2><p>This policy is governed by the laws of the State of Florida, USA.</p>"),
-"disclosure.html": ("Advertising and Affiliate Disclosure", f"<h1>Advertising and Affiliate Disclosure</h1><p>{NAME} is owned and operated by {L}. We currently do not display advertising and do not participate in affiliate programs. No company pays us to cover it, and coverage is never for sale.</p><p>If we add advertising, sponsored content or affiliate links in future, they will be clearly labelled, this page will be updated, and our editorial decisions will remain independent of any commercial relationship. Where we receive compensation, such as a commission when you buy through a link, we will say so near the link, in line with the U.S. Federal Trade Commission's Endorsement Guides.</p><h2>Governing law</h2><p>This disclosure is governed by the laws of the State of Florida, USA.</p>"),
-}
 CR = "<p>© 2026 Joshua Israel Ventures LLC. All rights reserved. PhotonDispatch is a trade name of Joshua Israel Ventures LLC, a Florida limited liability company.</p>"
 LEGAL = ("terms.html", "privacy.html", "disclaimer.html", "copyright.html", "disclosure.html")
+PAGE_UPDATED = "2026-12-09"
+legal = {
+"about.html": ("About", evergreen.about_html()),
+"contact.html": ("Contact", evergreen.contact_html(FORM, CONTACT)),
+"corrections.html": ("Corrections", evergreen.corrections_html(CONTACT, CLOG)),
+"standards.html": ("Editorial standards", evergreen.standards_html()),
+"terms.html": ("Terms of Use", evergreen.terms_html(NAME, L, LLC)),
+"privacy.html": ("Privacy Policy", evergreen.privacy_html(NAME, L, analytics)),
+"disclaimer.html": ("Disclaimer", evergreen.disclaimer_html(NAME, L)),
+"copyright.html": ("Copyright and DMCA Policy", evergreen.copyright_html(NAME, L)),
+"disclosure.html": ("Advertising and Affiliate Disclosure", evergreen.disclosure_html(NAME, L)),
+}
 for f in LEGAL: legal[f] = (legal[f][0], legal[f][1] + CR)
 for f, (t, c) in legal.items(): page(f, f"{t} | {NAME}", (f"{t} for {NAME}, operated by {LLC}." if f in LEGAL else f"{t} for {NAME}."), f'<div class="prose page">{c}</div>', 0)
 page("404.html", f"Page not found | {NAME}", "Page not found.", f'<div class="prose page"><h1>Page not found</h1><p>That page does not exist. <a href="{SITE_URL}/index.html">Go to the latest news</a>.</p></div>', 0, base=SITE_URL + "/")
@@ -558,10 +580,40 @@ page("404.html", f"Page not found | {NAME}", "Page not found.", f'<div class="pr
 # sitemap (with image extension), robots, llms, feed, indexnow key
 
 # Image policy (Joshua 9 Nov 2026): /image-policy/ with Source captions
-_img_pol = """<h1>Image policy</h1><p>Most images on PhotonDispatch are AI-generated illustrations. They do not show real events, real photographs or real people as they actually appeared, and they are not photos of the events we report. Each one is labelled <a href="/image-policy/">AI-generated image</a>, and that label links to this page.</p><p>Some articles use Creative Commons photographs. These are credited under the image with the photographer, the licence and a link to the original.</p><p><em>Last updated: 20 November 2026.</em></p>"""
-page("image-policy/index.html", f"Image policy | {NAME}", f"Image policy for {NAME}: how AI-generated and Creative Commons images are labelled.", f'<div class="prose page">{_img_pol}</div>', 1)
+page("image-policy/index.html", f"Image policy | {NAME}", f"How PhotonDispatch labels AI-generated illustrations and any licensed photographs.", f'<div class="prose page">{evergreen.image_policy_html()}</div>', 1)
+page("image-policy.html", f"Image policy | {NAME}", f"Image policy for {NAME}.",
+     '<div class="prose page"><h1>Image policy</h1><p>This page has moved. The image policy is <a href="image-policy/">here</a>.</p></div>',
+     0, extra_head=f'<meta http-equiv="refresh" content="0; url={SITE_URL}/image-policy/">', canonical=SITE_URL + "/image-policy/")
+GUIDE_LD_AUTHOR = {"@type": "Organization", "name": NAME + " Staff", "url": SITE_URL + "/about.html"}
+def _guide_page(slug, title, h1, desc, html, image_slug, image_alt, depth_prefix="../"):
+    url = f"{SITE_URL}/guides/{slug}.html"
+    crumbs = crumbs_html([("../index.html", "Home"), ("index.html", "Guides"), (None, h1)])
+    bld = crumb_ld([(SITE_URL + "/", "Home"), (SITE_URL + "/guides/", "Guides"), (url, h1)])
+    body = f'<div class="prose page">{crumbs}<p class="byline">By <a rel="author" href="../about.html">{NAME} Staff</a></p><h1>{esc(h1)}</h1><p class="meta">Last updated <time datetime="{PAGE_UPDATED}">9 December 2026</time></p>{html}</div>'
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc, "datePublished": PAGE_UPDATED, "dateModified": PAGE_UPDATED,
+          "mainEntityOfPage": url, "inLanguage": "en", "author": GUIDE_LD_AUTHOR, "publisher": PUB,
+          "image": f"{SITE_URL}/img/{image_slug}.jpg"}
+    og = {"url": f"{SITE_URL}/img/{image_slug}.jpg", "alt": image_alt}
+    page(f"guides/{slug}.html", title, desc, body, 1, [ld, bld], "article", og)
+gindex_url = SITE_URL + "/guides/"
+gindex_crumbs = crumbs_html([("../index.html", "Home"), (None, "Guides")])
+gindex_ld = crumb_ld([(SITE_URL + "/", "Home"), (gindex_url, "Guides")])
+page("guides/index.html", f"Guides | {NAME}", "Background guides on qubits, hardware types and how to read a quantum computing claim.",
+     f'<div class="prose page">{gindex_crumbs}<p class="byline">By <a rel="author" href="../about.html">{NAME} Staff</a></p>{evergreen.guides_index_html()}</div>',
+     1, gindex_ld)
+_guide_images = {
+    "what-is-a-qubit": ("what-is-a-logical-qubit", "Close-up of a generic qubit chip with a grid of pads, wire-bonded to a gold carrier"),
+    "qubit-hardware-compared": ("diraq-silicon-spin-quantum-equinix", "Macro of blue silicon wafers standing in a black cassette boat"),
+    "how-to-read-a-quantum-claim": ("rigetti-q3-2026-cepheus-108q-99-5-percent-fidelity", "Gold-plated dilution refrigerator cryostat open in a physics lab, no logos"),
+}
+GUIDE_PAGES = []
+for g in evergreen.guides():
+    imslug, imalt = _guide_images[g["slug"]]
+    _guide_page(g["slug"], g["title"], g["h1"], g["desc"], g["html"], imslug, imalt)
+    GUIDE_PAGES.append((f"guides/{g['slug']}.html", PAGE_UPDATED, imslug))
+GUIDE_PAGES.append(("guides/", PAGE_UPDATED, "what-is-a-logical-qubit"))
 
-urls = [("", max(a.get("updated", a["date"]) for a in A), None)] + [(f"news/{a['slug']}.html", a.get("updated", a["date"]), a["_og"]) for a in A] + [(f"category/{c}.html", BUILD_DATE, None) for c, _ in CATS] + [(f, BUILD_DATE, None) for f in legal] + [("image-policy/", BUILD_DATE, None)] + [(p, d, None) for p, d, _, _ in TOPIC_PAGES]
+urls = [("", max(a.get("updated", a["date"]) for a in A), None)] + [(f"news/{a['slug']}.html", a.get("updated", a["date"]), a["_og"]) for a in A] + [(f"category/{c}.html", PAGE_UPDATED, None) for c, _ in CATS] + [(f, PAGE_UPDATED, None) for f in legal] + [("image-policy/", PAGE_UPDATED, None)] + [(p, d, None) for p, d, _, _ in TOPIC_PAGES] + [(path, d, {"url": f"{SITE_URL}/img/{im}.jpg", "alt": NAME}) for path, d, im in GUIDE_PAGES]
 def sm(u, d, im):
     x = f"<url><loc>{SITE_URL}/{u}</loc><lastmod>{d}</lastmod>"
     if im: x += f"<image:image><image:loc>{im['url']}</image:loc></image:image>"
@@ -571,7 +623,7 @@ bots = ["Googlebot", "Mediapartners-Google", "Bingbot", "GPTBot", "OAI-SearchBot
 open(OUT + "/robots.txt", "w").write("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 open(OUT + "/ads.txt", "w").write(ADS_TXT)
 open(OUT + f"/{INDEXNOW_KEY}.txt", "w").write(INDEXNOW_KEY)
-open(OUT + "/llms.txt", "w").write(f"# {NAME}\n\n> {DESC}\n\n## Articles\n" + "".join(f"- [{a['title']}]({SITE_URL}/news/{a['slug']}.html): {a['summary']}\n" for a in A) + "\n## Topics\n" + "".join(f"- [{n}]({SITE_URL}/{p})\n" for p, _, n, _ in TOPIC_PAGES) + f"\n## About\n- [About]({SITE_URL}/about.html)\n- [Editorial standards]({SITE_URL}/standards.html)\n- [Corrections]({SITE_URL}/corrections.html)\n- [Contact]({SITE_URL}/contact.html)\n- [Image policy]({SITE_URL}/image-policy/)\n- [RSS]({SITE_URL}/feed.xml)\n")
+open(OUT + "/llms.txt", "w").write(f"# {NAME}\n\n> {DESC}\n\n## Articles\n" + "".join(f"- [{a['title']}]({SITE_URL}/news/{a['slug']}.html): {a['summary']}\n" for a in A) + "\n## Guides\n" + "".join(f"- [{g['h1']}]({SITE_URL}/guides/{g['slug']}.html): {g['desc']}\n" for g in evergreen.guides()) + f"- [Guides]({SITE_URL}/guides/)\n" + "\n## Topics\n" + "".join(f"- [{n}]({SITE_URL}/{p})\n" for p, _, n, _ in TOPIC_PAGES) + f"\n## About\n- [About]({SITE_URL}/about.html)\n- [Editorial standards]({SITE_URL}/standards.html)\n- [Corrections]({SITE_URL}/corrections.html)\n- [Contact]({SITE_URL}/contact.html)\n- [Image policy]({SITE_URL}/image-policy/)\n- [RSS]({SITE_URL}/feed.xml)\n")
 def rfc(d): return datetime.datetime.fromisoformat(d + "T12:00:00+00:00").strftime("%a, %d %b %Y %H:%M:%S +0000")
 open(OUT + "/feed.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>{NAME}</title><link>{SITE_URL}/</link><description>{esc(DESC)}</description><language>en</language><atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>' + "".join(f"<item><title>{esc(a['title'])}</title><link>{SITE_URL}/news/{a['slug']}.html</link><guid>{SITE_URL}/news/{a['slug']}.html</guid><pubDate>{rfc(a['date'])}</pubDate><description>{esc(a['summary'])}</description>" + (f'<media:content url="{a["_og"]["url"]}" type="image/jpeg" medium="image" width="1200" height="630"/>' if a["_og"] else "") + "</item>" for a in A) + "</channel></rss>\n")
 open(OUT + "/.nojekyll", "w").write("")
