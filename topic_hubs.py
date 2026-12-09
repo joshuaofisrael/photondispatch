@@ -2,6 +2,7 @@
 Each hub collects every published article whose title or summary matches the topic, newest first,
 so readers and crawlers can follow one company or technology across stories. Rebuilt on every build.py run."""
 import re
+import hub_essays
 TOPICS = [
  ("ibm", "IBM", r"\bibm\b", "Every PhotonDispatch story about IBM's quantum computing work: processors, roadmaps, partnerships and research, each linked to its sources."),
  ("ionq", "IonQ", r"\bionq\b", "Every PhotonDispatch story about IonQ: trapped ion systems, deals, acquisitions and company announcements, each linked to its sources."),
@@ -39,6 +40,7 @@ def google_essay():
 <li><a href="../news/quantum-error-correction-basics.html">Quantum error correction basics</a>, including the threshold idea Google is invoking.</li>
 </ul></aside>
 <p class="meta">Last verified 20 November 2026 against Google's Willow announcement and DARPA's program page. The November contextuality percentage is as reported in our story from that day.</p>
+<p>The percentages above are easier to read if the words underneath them are already familiar. <a href="../guides/what-is-a-qubit.html">What a qubit is</a> does the measurement arithmetic Willow's results rely on. <a href="../guides/how-to-read-a-quantum-claim.html">How to read a claim</a> is the filter we applied to "below threshold" and to the random-circuit estimate on this page.</p>
 <div class="src"><h2>Sources</h2><ul>
 <li><a href="https://blog.google/technology/research/google-willow-quantum-chip/" rel="noopener">Google, Hartmut Neven: Meet Willow, our state-of-the-art quantum chip (9 December 2024, page updated 12 June 2025; checked 20 November 2026)</a></li>
 <li><a href="https://www.darpa.mil/research/programs/quantum-benchmarking-initiative" rel="noopener">DARPA: Quantum Benchmarking Initiative, performer list current as of 8 October 2026 (checked 20 November 2026)</a></li>
@@ -89,8 +91,16 @@ def build(A, page, card, esc, SITE_URL, widgets):
             # The essay already has its own compare box. Don't stack a second generic one.
             compare = ""
         else:
-            # Still offer three sibling hubs. The story grid below is the archive, not a substitute for the box.
-            pass
+            essay_fn = {
+                "ibm": hub_essays.ibm,
+                "ionq": hub_essays.ionq,
+                "quantinuum": hub_essays.quantinuum,
+                "error-correction": hub_essays.error_correction,
+                "trapped-ions": hub_essays.trapped_ions,
+                "photonic": hub_essays.photonic,
+            }.get(slug)
+            if essay_fn:
+                essay = essay_fn()
         archive = f'<h2 class="sh">All stories</h2><div class="grid">{g}</div>'
         more_line = " · ".join(f'<a href="{s}.html">{esc(n)}</a>' for s, n in others)
         heading = "What has Google Quantum AI published about Willow?" if slug == "google-quantum-ai" else name
@@ -110,6 +120,6 @@ def build(A, page, card, esc, SITE_URL, widgets):
     idx_nav = crumbs([("../index.html", "Home"), (None, "Topics")])
     idx_ld = crumb_ld([(SITE_URL + "/", "Home"), (SITE_URL + "/topics/", "Topics")])
     page("topics/index.html", "Quantum Topics | PhotonDispatch", "Follow quantum computing news by company and technology: IBM, IonQ, Quantinuum, Google, error correction, trapped ions and photonics.",
-         f'<div class="prose page">{idx_nav}<p class="byline">By <a rel="author" href="../about.html">PhotonDispatch Staff</a></p><h1>Quantum topics</h1><p>Follow one company or technology across our coverage. Each topic page lists every matching story, newest first, with links to its sources.</p><ul>{lis}</ul></div>', 1, idx_ld)
+         f'<div class="prose page">{idx_nav}<p class="byline">By <a rel="author" href="../about.html">PhotonDispatch Staff</a></p><h1>Quantum topics</h1>{hub_essays.topics_index()}<h2>The pages</h2><ul>{lis}</ul></div>', 1, idx_ld)
     out.append(("topics/", max(d for _, d, _, _ in out), "Topics", 0))
     return out
