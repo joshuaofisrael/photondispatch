@@ -6,8 +6,10 @@ GitHub Pages serves `docs/` from `main`. `docs/` is **generated** — never edit
 ```
 build.py                 generator (python3 build.py; needs Pillow + cairosvg)
 content/articles.json    all articles (the only content file the daily routine edits)
+content/quantum_cloud_directory.json  sourced rows for /quantum-cloud-directory/
+quantum_cloud_directory.py  builds the cloud directory page
 src-img/                 source photos (originals; only the processed versions are published)
-assets/                  style.css, app.js (copied to docs/assets)
+assets/                  style.css, app.js, directory.js (copied to docs/assets)
 images.md                auto-generated: source + licence per image
 docs/                    published site (built output, plus CNAME)
 ```

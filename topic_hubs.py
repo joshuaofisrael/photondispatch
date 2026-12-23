@@ -94,8 +94,12 @@ def build(A, page, card, esc, SITE_URL, widgets):
         archive = f'<h2 class="sh">All stories</h2><div class="grid">{g}</div>'
         more_line = " · ".join(f'<a href="{s}.html">{esc(n)}</a>' for s, n in others)
         heading = "What has Google Quantum AI published about Willow?" if slug == "google-quantum-ai" else name
+        dir_note = ""
+        if slug in ("ibm", "ionq", "quantinuum", "google-quantum-ai", "trapped-ions"):
+            dir_note = ('<p class="follow">Cloud access, billing units and published qubit counts for machines you can '
+                        'book today are collected in the <a href="../quantum-cloud-directory/">quantum cloud directory</a>.</p>')
         body = (f'<section class="sec"><div class="w">{nav}{byline}<h1>{esc(heading)}</h1>'
-                f'<div class="prose" style="max-width:740px;margin:0;padding:0">{essay}{mid}{compare}{end}</div>'
+                f'<div class="prose" style="max-width:740px;margin:0;padding:0">{essay}{dir_note}{mid}{compare}{end}</div>'
                 f'{archive}<p class="meta" style="margin-top:24px">More topics: {more_line}. <a href="index.html">All topics</a>.</p></div></section>')
         desc = intro if len(intro) <= 155 else intro[:152].rsplit(" ", 1)[0] + "..."
         title = f"What has Google Quantum AI published about Willow? | PhotonDispatch" if slug == "google-quantum-ai" else f"{name} News | Quantum Topics | PhotonDispatch"

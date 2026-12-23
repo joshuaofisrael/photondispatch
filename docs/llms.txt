@@ -85,6 +85,9 @@
 - [Photonic quantum computing](https://photondispatch.com/topics/photonic.html)
 - [Topics](https://photondispatch.com/topics/)
 
+## Reference
+- [Quantum cloud directory](https://photondispatch.com/quantum-cloud-directory/): sourced comparison of cloud-accessible quantum processors, billing units and sample costs.
+
 ## About
 - [About](https://photondispatch.com/about.html)
 - [Editorial standards](https://photondispatch.com/standards.html)
