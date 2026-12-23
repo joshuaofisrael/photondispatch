@@ -7,6 +7,7 @@ See README.md for the daily routine (adding articles, images, 'why it's trending
 """
 import sys, json, os, html, datetime, shutil, re
 import topic_hubs
+import quantum_cloud_directory
 
 # ---------------------------------------------------------------- config
 SITE_URL = "https://photondispatch.com"  # <-- ONLY place to change the domain
@@ -20,7 +21,7 @@ INDEXNOW_KEY = "8cb05bd1e79a50594f6726934d66a801"
 # ads.txt publisher line only. Do not inject an AdSense script from this prep.
 ADS_TXT = ""  # AdSense detached 21 Nov 2026 until the account is approved (see seo-central/site-seo-rules.md). Do not re-add.
 DESC = "Independent, answer-first quantum computing and quantum technology news: hardware, algorithms, industry and funding, research and policy."
-OUT = "docs"; ASSET_VER = "6"
+OUT = "docs"; ASSET_VER = "7"
 # ----------------------------------------------------------------
 
 TODO_IMAGES = []
@@ -170,16 +171,16 @@ def page(path, title, desc, content, depth=0, ld=None, typ="website", image=None
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="{r}feed.xml"><link rel="stylesheet" href="{r}assets/style.css?v={ASSET_VER}">
 """ + "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds) + GA_HEAD + f"""</head><body>
 <a class="skip" href="#main">Skip to content</a><div class="progress" aria-hidden="true"></div>
-<header class="site-h"><div class="w"><a class="logo" href="{r}index.html" aria-label="{NAME} home">{MARK}<span>Photon<b>Dispatch</b></span></a><nav aria-label="Main"><a href="{r}index.html">News</a>{catnav}<a href="{r}about.html">About</a><a href="{r}contact.html">Contact</a><a href="{r}feed.xml">RSS</a></nav></div></header>
+<header class="site-h"><div class="w"><a class="logo" href="{r}index.html" aria-label="{NAME} home">{MARK}<span>Photon<b>Dispatch</b></span></a><nav aria-label="Main"><a href="{r}index.html">News</a>{catnav}<a href="{r}quantum-cloud-directory/">Cloud directory</a><a href="{r}about.html">About</a><a href="{r}contact.html">Contact</a><a href="{r}feed.xml">RSS</a></nav></div></header>
 <main id="main">{content}</main>
-<footer class="site-f"><div class="w"><p><a href="{r}about.html">About</a> · <a href="{r}topics/">Topics</a> · <a href="{r}standards.html">Editorial standards</a> · <a href="{r}corrections.html">Corrections</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}disclaimer.html">Disclaimer</a> · <a href="{r}image-policy/">Image policy</a> · <a href="{r}copyright.html">Copyright</a> · <a href="{r}disclosure.html">Ad &amp; affiliate disclosure</a> · <a href="{r}feed.xml">RSS</a> · <a href="#" data-consent-open>Cookie settings</a></p>
+<footer class="site-f"><div class="w"><p><a href="{r}about.html">About</a> · <a href="{r}topics/">Topics</a> · <a href="{r}quantum-cloud-directory/">Cloud directory</a> · <a href="{r}standards.html">Editorial standards</a> · <a href="{r}corrections.html">Corrections</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}disclaimer.html">Disclaimer</a> · <a href="{r}image-policy/">Image policy</a> · <a href="{r}copyright.html">Copyright</a> · <a href="{r}disclosure.html">Ad &amp; affiliate disclosure</a> · <a href="{r}feed.xml">RSS</a> · <a href="#" data-consent-open>Cookie settings</a></p>
 </div></footer>
 <script defer src="{r}assets/app.js?v={ASSET_VER}"></script>{beacon}</body></html>"""
     p = os.path.join(OUT, path); os.makedirs(os.path.dirname(p) or OUT, exist_ok=True); open(p, "w", encoding="utf-8").write(h)
 
 # ---------------------------------------------------------------- build
 shutil.rmtree(OUT + "/img", ignore_errors=True); os.makedirs(OUT + "/news", exist_ok=True); os.makedirs(OUT + "/assets", exist_ok=True)
-for f in ("style.css", "app.js", "consent.js"): shutil.copy("assets/" + f, f"{OUT}/assets/{f}")
+for f in ("style.css", "app.js", "consent.js", "directory.js"): shutil.copy("assets/" + f, f"{OUT}/assets/{f}")
 
 # site-level images
 open(OUT + "/favicon.svg", "w").write(MARK.replace(' aria-hidden="true"', ""))
@@ -221,6 +222,7 @@ sections += '<section class="sec" id="latest"><div class="w"><h2 class="sh">Late
 if trend: sections += '<section class="sec"><div class="w"><h2 class="sh">Why it\'s trending</h2><div class="grid">' + "".join(card(a) for a in trend) + '</div></div></section>'
 cos = ["IBM", "Google Quantum AI", "Quantinuum", "IonQ", "Rigetti", "D-Wave", "PsiQuantum", "Pasqal", "IQM", "Microsoft", "NVIDIA CUDA-Q", "Post-quantum cryptography"]
 sections += '<section class="sec"><div class="w"><h2 class="sh">What we cover</h2><ul class="chips">' + "".join(f"<li>{c}</li>" for c in cos) + "</ul></div></section>"
+sections += '<section class="sec"><div class="w"><h2 class="sh">Cloud hardware</h2><p>Need a processor you can actually submit jobs to? The <a href="quantum-cloud-directory/">quantum cloud directory</a> compares machines on IBM Quantum, AWS Braket, Azure Quantum and the vendor clouds, with published qubit counts, billing units and a worked 1,000-shot cost where the bill is shot-based.</p></div></section>'
 hero = (f'<section class="hero hero-photo"><picture><source type="image/webp" srcset="img/hero-1200.webp 1200w, img/hero-1920.webp 1920w" sizes="100vw">'
         f'<img class="hero-bg" src="img/hero.jpg" width="1920" height="1080" alt="Gold-plated cryogenic quantum computer chandelier in a dim violet-lit lab (AI-generated image)" fetchpriority="high" decoding="async"></picture>'
         f'<div class="hero-shade"></div>{HERO_SVG}<div class="w"><div class="hero-tx"><span class="kicker">Quantum technology · daily</span><h1>Quantum news, <em>answered first.</em></h1><p>{esc(DESC)}</p><p class="byline">By <a rel="author" href="about.html">PhotonDispatch Staff</a></p><a class="btn" href="#latest">Read the latest</a><a class="btn ghost" href="feed.xml">RSS feed</a><p class="cap">{ai_caption()}</p></div></div></section>')
@@ -475,6 +477,10 @@ def follow_block(a):
         href = "../topics/"
         if take(href):
             bg.append('<li><a href="../topics/">Quantum topics</a></li>')
+    if quantum_cloud_directory.relevant_article(a):
+        href = "../quantum-cloud-directory/"
+        if take(href):
+            bg.append('<li><a href="../quantum-cloud-directory/">Quantum cloud directory: processors you can run today</a></li>')
     return f'<aside class="followup"><h2>What happened next</h2>{nxt}<h2>Background</h2><ul>{"".join(bg)}</ul></aside>'
 
 def wrap_block(i, p, extra):
@@ -511,6 +517,8 @@ for a in A:
         at = 0 if len(chunks) < 3 else min(len(chunks) - 1, max(1, len(chunks) // 2))
         chunks[at] += mid_html
     body = "".join(chunks)
+    if quantum_cloud_directory.relevant_article(a):
+        body += quantum_cloud_directory.article_callout()
     ana = "".join(f'<aside class="note analysis"><h2>Analysis</h2><p>{p}</p></aside>' for p in a.get("analysis", []))
     dis = f'<aside class="note"><strong>Note:</strong> {a["disclaimer"]}</aside>' if a.get("disclaimer") else ""
     why = ""
@@ -528,9 +536,13 @@ for c, t in CATS:
     cat_url = f"{SITE_URL}/category/{c}.html"
     cat_ld = crumb_ld([(SITE_URL + "/", "Home"), (cat_url, t)])
     cat_top = crumbs_html([("../index.html", "Home"), (None, t)]) + f'<p class="byline">By <a rel="author" href="../about.html">{NAME} Staff</a></p>'
-    page(f"category/{c}.html", f"{t} | Quantum News | {NAME}", f"Latest quantum {t.lower()} news from {NAME}.", f'<section class="sec"><div class="w">{cat_top}<h1 class="sh">{t}</h1><div class="grid">{g}</div></div></section>', 1, cat_ld)
+    cat_intro = ""
+    if c == "hardware":
+        cat_intro = '<p>For processors that public clouds currently let you run, see the <a href="../quantum-cloud-directory/">quantum cloud directory</a>.</p>'
+    page(f"category/{c}.html", f"{t} | Quantum News | {NAME}", f"Latest quantum {t.lower()} news from {NAME}.", f'<section class="sec"><div class="w">{cat_top}<h1 class="sh">{t}</h1>{cat_intro}<div class="grid">{g}</div></div></section>', 1, cat_ld)
 import topic_hubs
 TOPIC_PAGES = topic_hubs.build(A, page, card, esc, SITE_URL, {"crumbs": crumbs_html, "crumb_ld": crumb_ld, "nextreads": nextreads_html, "compare": compare_html})
+QCD_PAGE = quantum_cloud_directory.build(page, esc, SITE_URL, crumbs_html, crumb_ld, ASSET_VER)
 L = f"<strong>{LLC}</strong>"
 CORRECTIONS = []
 CLOG = "<p>No corrections yet.</p>" if not CORRECTIONS else "<ul>" + "".join(f'<li><time datetime="{d}">{fd(d)}</time> · <a href="news/{sl}.html">{sl.replace("-", " ")}</a>: {esc(t)}</li>' for d, sl, t in CORRECTIONS) + "</ul>"
@@ -561,7 +573,7 @@ page("404.html", f"Page not found | {NAME}", "Page not found.", f'<div class="pr
 _img_pol = """<h1>Image policy</h1><p>Most images on PhotonDispatch are AI-generated illustrations. They do not show real events, real photographs or real people as they actually appeared, and they are not photos of the events we report. Each one is labelled <a href="/image-policy/">AI-generated image</a>, and that label links to this page.</p><p>Some articles use Creative Commons photographs. These are credited under the image with the photographer, the licence and a link to the original.</p><p><em>Last updated: 20 November 2026.</em></p>"""
 page("image-policy/index.html", f"Image policy | {NAME}", f"Image policy for {NAME}: how AI-generated and Creative Commons images are labelled.", f'<div class="prose page">{_img_pol}</div>', 1)
 
-urls = [("", max(a.get("updated", a["date"]) for a in A), None)] + [(f"news/{a['slug']}.html", a.get("updated", a["date"]), a["_og"]) for a in A] + [(f"category/{c}.html", BUILD_DATE, None) for c, _ in CATS] + [(f, BUILD_DATE, None) for f in legal] + [("image-policy/", BUILD_DATE, None)] + [(p, d, None) for p, d, _, _ in TOPIC_PAGES]
+urls = [("", max(a.get("updated", a["date"]) for a in A), None)] + [(f"news/{a['slug']}.html", a.get("updated", a["date"]), a["_og"]) for a in A] + [(f"category/{c}.html", BUILD_DATE, None) for c, _ in CATS] + [(f, BUILD_DATE, None) for f in legal] + [("image-policy/", BUILD_DATE, None)] + [(p, d, None) for p, d, _, _ in TOPIC_PAGES] + [("quantum-cloud-directory/", QCD_PAGE[1], None)]
 def sm(u, d, im):
     x = f"<url><loc>{SITE_URL}/{u}</loc><lastmod>{d}</lastmod>"
     if im: x += f"<image:image><image:loc>{im['url']}</image:loc></image:image>"
@@ -571,7 +583,7 @@ bots = ["Googlebot", "Mediapartners-Google", "Bingbot", "GPTBot", "OAI-SearchBot
 open(OUT + "/robots.txt", "w").write("".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 open(OUT + "/ads.txt", "w").write(ADS_TXT)
 open(OUT + f"/{INDEXNOW_KEY}.txt", "w").write(INDEXNOW_KEY)
-open(OUT + "/llms.txt", "w").write(f"# {NAME}\n\n> {DESC}\n\n## Articles\n" + "".join(f"- [{a['title']}]({SITE_URL}/news/{a['slug']}.html): {a['summary']}\n" for a in A) + "\n## Topics\n" + "".join(f"- [{n}]({SITE_URL}/{p})\n" for p, _, n, _ in TOPIC_PAGES) + f"\n## About\n- [About]({SITE_URL}/about.html)\n- [Editorial standards]({SITE_URL}/standards.html)\n- [Corrections]({SITE_URL}/corrections.html)\n- [Contact]({SITE_URL}/contact.html)\n- [Image policy]({SITE_URL}/image-policy/)\n- [RSS]({SITE_URL}/feed.xml)\n")
+open(OUT + "/llms.txt", "w").write(f"# {NAME}\n\n> {DESC}\n\n## Articles\n" + "".join(f"- [{a['title']}]({SITE_URL}/news/{a['slug']}.html): {a['summary']}\n" for a in A) + "\n## Topics\n" + "".join(f"- [{n}]({SITE_URL}/{p})\n" for p, _, n, _ in TOPIC_PAGES) + f"\n## Reference\n- [Quantum cloud directory]({SITE_URL}/quantum-cloud-directory/): sourced comparison of cloud-accessible quantum processors, billing units and sample costs.\n\n## About\n- [About]({SITE_URL}/about.html)\n- [Editorial standards]({SITE_URL}/standards.html)\n- [Corrections]({SITE_URL}/corrections.html)\n- [Contact]({SITE_URL}/contact.html)\n- [Image policy]({SITE_URL}/image-policy/)\n- [RSS]({SITE_URL}/feed.xml)\n")
 def rfc(d): return datetime.datetime.fromisoformat(d + "T12:00:00+00:00").strftime("%a, %d %b %Y %H:%M:%S +0000")
 open(OUT + "/feed.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>{NAME}</title><link>{SITE_URL}/</link><description>{esc(DESC)}</description><language>en</language><atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>' + "".join(f"<item><title>{esc(a['title'])}</title><link>{SITE_URL}/news/{a['slug']}.html</link><guid>{SITE_URL}/news/{a['slug']}.html</guid><pubDate>{rfc(a['date'])}</pubDate><description>{esc(a['summary'])}</description>" + (f'<media:content url="{a["_og"]["url"]}" type="image/jpeg" medium="image" width="1200" height="630"/>' if a["_og"] else "") + "</item>" for a in A) + "</channel></rss>\n")
 open(OUT + "/.nojekyll", "w").write("")
