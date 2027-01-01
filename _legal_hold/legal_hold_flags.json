@@ -1,0 +1,7 @@
+{
+  "LEGAL_HOLD_PATENT_DATASETS": true,
+  "LEGAL_HOLD_FCA_ARTICLE": true,
+  "LEGAL_HOLD_REPLACE_LIVE": true,
+  "checked": "2027-01-01",
+  "notes": "Conservative legal gate. Patent article held pending USPTO/PatentsView primary sourcing. FCA article held for HIGH review and stale registration date fix preserved in held copy."
+}
