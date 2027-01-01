@@ -1,0 +1,371 @@
+{
+  "note": "Real geo-IP cannot be simulated; locale/timezone only.",
+  "cases": [
+    {
+      "label": "local-US",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "gpc_header": false,
+      "first_load_third_party": [],
+      "after_reject_new_third_party": [],
+      "after_accept_new_third_party": [
+        "https://www.googletagmanager.com/gtag/js?id=G-RSKRTQEZNW",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://www.google-analytics.com/g/collect?v=2&tid=G-RSKRTQEZNW&gtm=45je6cg1h1v9283853858za208zd9283853858xf1&_p=1798771098386&gcs=G101&gcd=13q3r3q3q5l1&npa=1&dma_cps=-&dma=0&cid=844818698.1798771099&frm=0&ngs=1&pscdl=denied&rcb=14&sr=1280x720&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115616985~115938466~115938468~120213116~120385422~124896445~125040403~125040411&dl=http%3A%2F%2F127.0.0.1%3A37131%2F&sid=1798771098&sct=1&seg=0&dt=PhotonDispatch%3A%20Quantum%20Computing%20%26%20Quantum%20Tech%20News&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.anonymize_ip=true&tfd=4627"
+      ],
+      "localStorage_first": {},
+      "localStorage_reject": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_withdraw": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_accept": {
+        "mtm-analytics-consent": "granted"
+      },
+      "ga_cookies_first": [],
+      "ga_cookies_reject": [],
+      "ga_cookies_accept": [
+        {
+          "name": "_ga",
+          "value": "GA1.1.844818698.1798771099",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "expires": 1833331098.590639,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771098$o1$g0$t1798771098$j60$l0$h0",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "expires": 1833331098.606299,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "accept_reject_equal_prominence": true,
+      "pass_no_tracking_before_consent": true,
+      "pass_no_tracking_after_reject": true
+    },
+    {
+      "label": "local-EEA-like",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "gpc_header": false,
+      "first_load_third_party": [],
+      "after_reject_new_third_party": [],
+      "after_accept_new_third_party": [
+        "https://www.googletagmanager.com/gtag/js?id=G-RSKRTQEZNW",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://www.google-analytics.com/g/collect?v=2&tid=G-RSKRTQEZNW&gtm=45je6cg1v9283853858za208zd9283853858xf1&_p=1798771105615&gcs=G101&gcd=13q3r3q3q5l1&npa=1&dma_cps=-&dma=0&cid=1377921223.1798771106&frm=0&ngs=1&pscdl=denied&rcb=11&sr=1280x720&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=de-de&_s=1&tag_exp=115616986~115938466~115938469~119793974~120213116~120385423~124411064~124896445~125040403~125040411&dl=http%3A%2F%2F127.0.0.1%3A37131%2F&sid=1798771105&sct=1&seg=0&dt=PhotonDispatch%3A%20Quantum%20Computing%20%26%20Quantum%20Tech%20News&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.anonymize_ip=true&tfd=4496"
+      ],
+      "localStorage_first": {},
+      "localStorage_reject": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_withdraw": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_accept": {
+        "mtm-analytics-consent": "granted"
+      },
+      "ga_cookies_first": [],
+      "ga_cookies_reject": [],
+      "ga_cookies_accept": [
+        {
+          "name": "_ga",
+          "value": "GA1.1.1377921223.1798771106",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "expires": 1833331105.769758,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771105$o1$g0$t1798771105$j60$l0$h0",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "expires": 1833331105.778087,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "accept_reject_equal_prominence": true,
+      "pass_no_tracking_before_consent": true,
+      "pass_no_tracking_after_reject": true
+    },
+    {
+      "label": "local-US-GPC",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "gpc_header": true,
+      "first_load_third_party": [],
+      "after_reject_new_third_party": [],
+      "after_accept_new_third_party": [
+        "https://www.googletagmanager.com/gtag/js?id=G-RSKRTQEZNW",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://www.google-analytics.com/g/collect?v=2&tid=G-RSKRTQEZNW&gtm=45je6cg1v9283853858za208zd9283853858xf1&_p=1798771112815&gcs=G101&gcd=13q3r3q3q5l1&npa=1&dma_cps=-&dma=0&cid=1125987185.1798771113&frm=0&ngs=1&pscdl=denied&rcb=3&sr=1280x720&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938468~119404697~120213116~120385423~125040403~125040411&dl=http%3A%2F%2F127.0.0.1%3A37131%2F&sid=1798771112&sct=1&seg=0&dt=PhotonDispatch%3A%20Quantum%20Computing%20%26%20Quantum%20Tech%20News&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.anonymize_ip=true&tfd=4492"
+      ],
+      "localStorage_first": {},
+      "localStorage_reject": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_withdraw": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_accept": {
+        "mtm-analytics-consent": "granted"
+      },
+      "ga_cookies_first": [],
+      "ga_cookies_reject": [],
+      "ga_cookies_accept": [
+        {
+          "name": "_ga",
+          "value": "GA1.1.1125987185.1798771113",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "expires": 1833331112.966971,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771112$o1$g0$t1798771112$j60$l0$h0",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "expires": 1833331112.976346,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "accept_reject_equal_prominence": true,
+      "pass_no_tracking_before_consent": true,
+      "pass_no_tracking_after_reject": true
+    },
+    {
+      "label": "live-US",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "gpc_header": false,
+      "first_load_third_party": [
+        "https://www.googletagmanager.com/gtag/js?id=G-RSKRTQEZNW",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "https://www.google-analytics.com/g/collect?v=2&tid=G-RSKRTQEZNW&gtm=45je6cg1v9283853858za208zd9283853858xf1&_p=1798771115839&gcs=G101&gcd=13p3t3p3p5l1&npa=1&dma_cps=-&dma=0&cid=440495820.1798771116&frm=0&ngs=1&pscdl=denied&rcb=10&sr=1280x720&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938469~120213116~120385422~124411064~124896445~125040403~125040411&sid=1798771115&sct=1&seg=0&dl=https%3A%2F%2Fphotondispatch.com%2F&dt=PhotonDispatch%3A%20Quantum%20Computing%20%26%20Quantum%20Tech%20News&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.anonymize_ip=true&tfd=284"
+      ],
+      "after_reject_new_third_party": [],
+      "after_accept_new_third_party": [],
+      "localStorage_first": {},
+      "localStorage_reject": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_withdraw": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_accept": {
+        "mtm-analytics-consent": "granted"
+      },
+      "ga_cookies_first": [
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771115$o1$g0$t1798771115$j60$l0$h0",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331115.984101,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "value": "GA1.1.440495820.1798771116",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331115.984538,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "ga_cookies_reject": [],
+      "ga_cookies_accept": [
+        {
+          "name": "_ga",
+          "value": "GA1.1.1798649831.1798771119",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331120.367409,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771118$o1$g0$t1798771120$j60$l0$h0",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331120.370833,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "accept_reject_equal_prominence": true,
+      "pass_no_tracking_before_consent": false,
+      "pass_no_tracking_after_reject": true
+    },
+    {
+      "label": "live-EEA-like",
+      "locale": "de-DE",
+      "timezone": "Europe/Berlin",
+      "gpc_header": false,
+      "first_load_third_party": [
+        "https://www.googletagmanager.com/gtag/js?id=G-RSKRTQEZNW",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "https://www.google-analytics.com/g/collect?v=2&tid=G-RSKRTQEZNW&gtm=45je6cg1v9283853858za208zd9283853858xf1&_p=1798771123373&gcs=G101&gcd=13p3t3p3p5l1&npa=1&dma_cps=-&dma=0&cid=1841366416.1798771124&frm=0&ngs=1&pscdl=denied&rcb=14&sr=1280x720&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=de-de&_s=1&tag_exp=115616986~115938466~115938469~120213116~120385422~125040403~125040411&sid=1798771123&sct=1&seg=0&dl=https%3A%2F%2Fphotondispatch.com%2F&dt=PhotonDispatch%3A%20Quantum%20Computing%20%26%20Quantum%20Tech%20News&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.anonymize_ip=true&tfd=306"
+      ],
+      "after_reject_new_third_party": [],
+      "after_accept_new_third_party": [],
+      "localStorage_first": {},
+      "localStorage_reject": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_withdraw": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_accept": {
+        "mtm-analytics-consent": "granted"
+      },
+      "ga_cookies_first": [
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771123$o1$g0$t1798771123$j60$l0$h0",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331123.553622,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "value": "GA1.1.1841366416.1798771124",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331123.553951,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "ga_cookies_reject": [],
+      "ga_cookies_accept": [
+        {
+          "name": "_ga",
+          "value": "GA1.1.47257482.1798771126",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331127.81542,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771126$o1$g0$t1798771127$j60$l0$h0",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331127.81878,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "accept_reject_equal_prominence": true,
+      "pass_no_tracking_before_consent": false,
+      "pass_no_tracking_after_reject": true
+    },
+    {
+      "label": "live-US-GPC",
+      "locale": "en-US",
+      "timezone": "America/New_York",
+      "gpc_header": true,
+      "first_load_third_party": [
+        "https://www.googletagmanager.com/gtag/js?id=G-RSKRTQEZNW",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+        "https://www.google-analytics.com/g/collect?v=2&tid=G-RSKRTQEZNW&gtm=45je6ch0h2v9283853858za208zd9283853858xf1&_p=1798771130813&gcs=G101&gcd=13p3t3p3p5l1&npa=1&dma_cps=-&dma=0&cid=867407942.1798771131&frm=0&ngs=1&pscdl=denied&rcb=8&sr=1280x720&uaa=x86&uab=64&uafvl=HeadlessChrome%3B161.0.8219.4%7CChromium%3B161.0.8219.4%7CNot%253BA%253DBrand%3B24.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115616986~115938465~115938469~120213116~120385422~125040403~125040411&sid=1798771131&sct=1&seg=0&dl=https%3A%2F%2Fphotondispatch.com%2F&dt=PhotonDispatch%3A%20Quantum%20Computing%20%26%20Quantum%20Tech%20News&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&ep.anonymize_ip=true&tfd=315"
+      ],
+      "after_reject_new_third_party": [],
+      "after_accept_new_third_party": [],
+      "localStorage_first": {},
+      "localStorage_reject": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_withdraw": {
+        "mtm-analytics-consent": "denied"
+      },
+      "localStorage_accept": {
+        "mtm-analytics-consent": "granted"
+      },
+      "ga_cookies_first": [
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771131$o1$g0$t1798771131$j60$l0$h0",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331131.017791,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga",
+          "value": "GA1.1.867407942.1798771131",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331131.018142,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "ga_cookies_reject": [],
+      "ga_cookies_accept": [
+        {
+          "name": "_ga",
+          "value": "GA1.1.1406560837.1798771134",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331135.249064,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "_ga_RSKRTQEZNW",
+          "value": "GS2.1.s1798771133$o1$g0$t1798771135$j60$l0$h0",
+          "domain": ".photondispatch.com",
+          "path": "/",
+          "expires": 1833331135.252519,
+          "httpOnly": false,
+          "secure": false,
+          "sameSite": "Lax"
+        }
+      ],
+      "accept_reject_equal_prominence": true,
+      "pass_no_tracking_before_consent": false,
+      "pass_no_tracking_after_reject": true
+    }
+  ]
+}

@@ -211,13 +211,18 @@ def main():
     else:
         items = json.load(open(os.path.join(ROOT, "content/articles.json"), encoding="utf-8")); label = "content/articles.json"
     held = evaluate(items, label, a.queue)
-    if a.docs:   # nothing in docs/news may exist unless it is a passing/approved article
+    if a.docs:   # nothing in docs/news may exist unless it is a passing/approved article or an intentional hold page
         slugs = {i.get("slug") for i in items} - set(held)
         for p in glob.glob(os.path.join(ROOT, "docs/news/*.html")):
             s = os.path.basename(p)[:-5]
+            html = open(p, encoding="utf-8").read()
+            hold_page = ("Legal hold." in html and "temporarily withheld" in html)
             if s not in slugs:
-                print(f"HOLD_REVIEW  docs/news/{s}.html is published but not a passing article"); held.append(s)
-            elif "HOLD_REVIEW" in open(p, encoding="utf-8").read():
+                if hold_page and s in set(held):
+                    print(f"HOLD_PAGE_OK  docs/news/{s}.html (URL kept alive; full text withheld)")
+                else:
+                    print(f"HOLD_REVIEW  docs/news/{s}.html is published but not a passing article"); held.append(s)
+            elif "HOLD_REVIEW" in html and not hold_page:
                 print(f"HOLD_REVIEW  docs/news/{s}.html contains HOLD_REVIEW marker"); held.append(s)
     print(f"\n{len(items)} checked, {len(held)} held")
     sys.exit(2 if held else 0)
